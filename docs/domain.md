@@ -261,6 +261,8 @@ El estado dental según **NTS 188** (RM 559-2022), anexo obligatorio de la histo
 
 ### `treatments` → **Treatment + DentalNote + Consent** (las ACCIONES)
 
+> 🚧 **Bosquejo reemplazado por el change `add-treatments`** (en progreso, [design](../openspec/changes/add-treatments/design.md)): `Treatment` registra **solo lo realizado** (sin `PLANNED`/`IN_PROGRESS`, que son de `treatment-plans`, `ADR-0012`), es de solo inserción y se anula con un asiento aparte (`TreatmentAnnulment`); es dato **clínico** (`ADR-0016` D2); suma el tarifario `TreatmentProcedure`; `DentalNote` se descarta (la cubre la nota de consulta, `ADR-0020`) y `Consent` queda pendiente. El modelo final entra aquí al archivar.
+
 Lo que el odontólogo *hace*, con su coste y su consentimiento. Al completarse, **actualiza el estado** que gestiona `dental-chart`.
 
 **Treatment** (procedimiento realizado o planificado)
