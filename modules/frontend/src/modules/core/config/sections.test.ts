@@ -18,6 +18,9 @@ describe("sections — una sola fuente de verdad (add-app-shell)", () => {
     expect(canAccess(sectionById("appointments"), "MEMBER")).toBe(true);
     expect(canAccess(sectionById("business-hours"), "MEMBER")).toBe(false);
     expect(canAccess(sectionById("business-hours"), "ADMIN")).toBe(true);
+    // add-treatments: el tarifario lo edita solo el ADMIN.
+    expect(canAccess(sectionById("procedures"), "MEMBER")).toBe(false);
+    expect(canAccess(sectionById("procedures"), "ADMIN")).toBe(true);
   });
 
   it("los roles salen del contrato: uno mal escrito no compila", () => {
@@ -36,6 +39,7 @@ describe("sections — una sola fuente de verdad (add-app-shell)", () => {
       ["Marca", "/settings/branding"],
       ["Personal", "/settings/staff"],
       ["Horario de atención", "/settings/business-hours"],
+      ["Tarifario", "/settings/procedures"],
     ]);
   });
 });

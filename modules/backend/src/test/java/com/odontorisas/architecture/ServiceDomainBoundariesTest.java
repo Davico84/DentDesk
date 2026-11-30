@@ -33,17 +33,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ServiceDomainBoundariesTest {
 
     /** Dominio → dominios de los que puede depender (además de sí mismo). */
-    static final Map<String, Set<String>> ALLOWED = Map.of(
-        "admission", Set.of("clinicalhistory", "dentalchart", "staff"),
-        "appointment", Set.of("consultationnote", "patient", "staff"),
-        "auth", Set.of("organization", "staff"),
-        "clinicalhistory", Set.of("patient"),
-        "consultationnote", Set.of("clinicalhistory", "patient", "staff"),
-        "dentalchart", Set.of("patient"),
-        "organization", Set.of(),
-        "patient", Set.of(),
-        "platform", Set.of("auth", "organization", "staff"),
-        "staff", Set.of());
+    static final Map<String, Set<String>> ALLOWED = Map.ofEntries(
+        Map.entry("admission", Set.of("clinicalhistory", "dentalchart", "staff")),
+        Map.entry("appointment", Set.of("consultationnote", "patient", "staff")),
+        Map.entry("auth", Set.of("organization", "staff")),
+        Map.entry("clinicalhistory", Set.of("patient")),
+        Map.entry("consultationnote", Set.of("clinicalhistory", "patient", "staff")),
+        Map.entry("dentalchart", Set.of("patient")),
+        Map.entry("organization", Set.of()),
+        Map.entry("patient", Set.of()),
+        Map.entry("platform", Set.of("auth", "organization", "staff")),
+        Map.entry("staff", Set.of()),
+        // add-treatments design.md D6: sin dentalchart (la dependencia de ADR-0012 es de orden, no de código).
+        Map.entry("treatment", Set.of("clinicalhistory", "consultationnote", "patient", "staff")));
 
     private static final Pattern DOMAIN = Pattern.compile("^com\\.odontorisas\\.service\\.([a-z0-9_]+)(\\..*)?$");
 

@@ -10,6 +10,8 @@ export const PATHS = {
   BRANDING: "/settings/branding",
   STAFF: "/settings/staff",
   BUSINESS_HOURS: "/settings/business-hours",
+  /** Tarifario de procedimientos de la clínica (solo ADMIN). */
+  PROCEDURES: "/settings/procedures",
   /** La agenda semanal. Acepta `?patientId&date` para abrir el formulario de agendar precargado. */
   APPOINTMENTS: "/appointments",
   PATIENTS: "/patients",
@@ -19,6 +21,7 @@ export const PATHS = {
   CLINICAL_HISTORY: "/patients/:id/clinical-history",
   DENTAL_CHART: "/patients/:id/dental-chart",
   CONSULTATION_NOTES: "/patients/:id/consultations",
+  TREATMENTS: "/patients/:id/treatments",
   /** De la persona, no de una sección: se llega desde el menú de la cuenta. */
   PROFILE: "/profile",
   /** Ruta anterior de la credencial: redirige a su sección en Mi perfil, para no romper enlaces guardados. */
@@ -43,3 +46,5 @@ export const scheduleAppointmentPath = (patientId: number, date: string) =>
   `/appointments?patientId=${patientId}&date=${date}`;
 /** Construye la ruta de las notas de consulta de un paciente. */
 export const consultationNotesPath = (id: number) => `/patients/${id}/consultations`;
+/** Construye la ruta de los tratamientos realizados de un paciente. */
+export const treatmentsPath = (id: number) => `/patients/${id}/treatments`;

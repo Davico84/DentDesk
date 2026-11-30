@@ -108,6 +108,11 @@ ubicación; (7) nota, si viene: existe en la clínica y es del mismo paciente. L
 `DRAFT`, así que no hace falta bloquearla.
 
 - La **fecha de realización** es una `LocalDate` (día clínico), no un instante; se guarda también `registered_at`.
+- **Nota con tratamientos enlazados** (surgió al implementar): la FK `treatment → consultation_note` no tiene `ON
+  DELETE` (un `SET NULL` sería un `UPDATE` sobre un registro de solo inserción), así que descartar una nota abierta
+  que ya tiene tratamientos enlazados la rompería con un error de FK. `ConsultationNoteService.discard` los cuenta
+  como contenido: la nota **no está vacía** y se rechaza con el mismo `409` de siempre. Lee el repositorio de
+  `persistence`, como ya hace con las citas: no agrega una arista entre dominios de servicio.
 
 **Anular**: (1) `require()`; (2) tratamiento existe en la clínica y es del paciente de la ruta; (3)
 `signed_by_user_id` = usuario de sesión, si no `403`; (4) motivo; (5) insertar la anulación. Dos anulaciones

@@ -36,6 +36,7 @@ import { NOTE_CHECKLIST_LABELS, NOTE_TEXT_FIELDS, OPTIONAL_TEXT_KEYS, labelOfFie
 import { useMyClinicalCapacity } from "@/modules/staff/hooks/useProfessionalCredential";
 import { SigningCapacityNotice } from "@/modules/staff/components/SigningCapacityNotice";
 import { ScheduleNextAppointmentLink } from "@/modules/appointments/components/ScheduleNextAppointmentLink";
+import { NoteTreatments } from "@/modules/treatments/components/NoteTreatments";
 
 /**
  * La nota abierta (spec: <i>Nota abierta editable y descartable solo vacía</i> y <i>Sellado
@@ -244,6 +245,8 @@ ${line}` : line, { shouldDirty: true });
           <BackgroundEntriesPanel patientId={patientId} noteId={noteId} entries={note.backgroundEntries ?? []} />
         </div>
       </FormSection>
+
+      <NoteTreatments patientId={patientId} noteId={noteId} />
 
       {/* Barra fija: qué falta para sellar y las acciones, siempre a la vista aunque la nota sea larga. */}
       <footer className="sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-col gap-3 rounded-b-2xl border-t bg-background px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
