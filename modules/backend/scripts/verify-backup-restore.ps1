@@ -45,7 +45,9 @@ param(
 $ErrorActionPreference = "Continue"
 $work = Join-Path $env:TEMP "dentdesk-restore-$RunId"
 $ctr = "dentdesk-restore-check"
-$img = "postgres:16"
+# La misma imagen que .github/workflows/db-backup.yml (PG_IMAGE): 16.16, la menor de Neon. Si se
+# actualiza allá, se actualiza aquí (pg_restore de una menor vieja falla con catálogos nuevos, ver V32).
+$img = "postgres:16@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8"
 $script:fails = 0
 
 function Ok($m)  { Write-Host "PASA  $m" -ForegroundColor Green }
@@ -193,7 +195,15 @@ done
     $diff = Compare-Object @($prodCounts) @($restCounts)
     if (@($restCounts).Count -eq 0) { Bad "la copia restaurada no tiene tablas" }
     elseif (-not $diff) { Ok "conteos por tabla iguales a producción ($(@($restCounts).Count) tablas)" }
-    else { Bad "conteos distintos en: $((($diff | ForEach-Object { ($_.InputObject -split '\|')[0] }) | Sort-Object -Unique) -join ', ') (si hubo actividad en producción después de la copia, es esperable)" }
+    else {
+        Bad "conteos distintos en: $((($diff | ForEach-Object { ($_.InputObject -split '\|')[0] }) | Sort-Object -Unique) -join ', ') (si hubo actividad en producción después de la copia, es esperable)"
+        # Solo números por tabla (ningún dato de filas): distingue actividad reciente de una URL que apunta a otra base.
+        $p = @{}; foreach ($l in @($prodCounts)) { $k, $v = $l -split '\|', 2; $p[$k] = $v }
+        $r = @{}; foreach ($l in @($restCounts)) { $k, $v = $l -split '\|', 2; $r[$k] = $v }
+        foreach ($t in (@($p.Keys) + @($r.Keys) | Sort-Object -Unique)) {
+            if ($p[$t] -ne $r[$t]) { Write-Host ("      {0}: producción {1} / copia {2}" -f $t, $(if ($null -eq $p[$t]) { '-' } else { $p[$t] }), $(if ($null -eq $r[$t]) { '-' } else { $r[$t] })) }
+        }
+    }
 
     # --- Permisos de la guía (§4.4 paso 3), como el dueño --------------------------------------------
     $base = if ($Remote) { $RemoteDatabase } else { "restore" }
@@ -215,7 +225,13 @@ ALTER DEFAULT PRIVILEGES FOR ROLE $owner IN SCHEMA public GRANT USAGE, SELECT ON
 
     $hProd = ProdSql $huellaSql
     $hRest = ReaderSql $huellaSql
-    if ($hProd -and $hProd -eq $hRest) { Ok "huella de RLS igual a producción" } else { Bad "huella de RLS distinta (prod $hProd / restaurada $hRest)" }
+    if ($hProd -and $hProd -eq $hRest) { Ok "huella de RLS igual a producción" } else {
+        Bad "huella de RLS distinta (prod $hProd / restaurada $hRest)"
+        # Las filas de la huella que difieren: tabla, flags, policy, roles y expresiones (esquema, no datos).
+        $filasSql = $huellaSql -replace '(?s)^SELECT md5\(string_agg\(f\.fila, E''\\n'' ORDER BY f\.fila\)\) FROM \(', 'SELECT f.fila FROM ('
+        $fd = Compare-Object @(ProdSql $filasSql) @(ReaderSql $filasSql)
+        foreach ($d in $fd) { Write-Host ("      {0} {1}" -f $(if ($d.SideIndicator -eq '<=') { 'solo producción:' } else { 'solo copia:     ' }), $d.InputObject) }
+    }
 
     $rolApp = ReaderSql "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = 'odontorisas_app'"
     if ($rolApp -eq "f") { Ok "odontorisas_app sin SUPERUSER ni BYPASSRLS" } else { Bad "odontorisas_app salta RLS ($rolApp)" }
