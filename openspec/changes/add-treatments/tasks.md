@@ -8,8 +8,8 @@
 
 ## 2. Backend: tarifario
 
-- [ ] 2.1 Entidad `TreatmentProcedure`, repositorio (búsqueda por nombre o código sin mayúsculas, solo activos) y `TreatmentProcedureService` (alta, edición, desactivar, reactivar; código vacío o en blanco normalizado a `NULL`; traducción de la violación de unicidad a `409` por nombre o por código)
-- [ ] 2.2 `ProcedureController` (design.md D7) con escrituras `@PreAuthorize("hasRole('ADMIN')")`, DTOs con Bean Validation (nombre obligatorio, precio obligatorio ≥ 0 con dos decimales) y errores RFC 9457. Tests webmvc/IT de todos los scenarios de "Tarifario de procedimientos administrado por el ADMIN" (alta, sin código, editar, `MEMBER` → `403` en las cuatro escrituras, nombre repetido, código repetido, mismo nombre y código en otra clínica, datos inválidos, desactivar y reactivar) y de "Consulta del tarifario para el personal" (`MEMBER` sin capacidad lista activos, búsqueda por código, otra clínica → `404`)
+- [x] 2.1 Entidad `TreatmentProcedure`, repositorio (búsqueda por nombre o código sin mayúsculas, solo activos) y `TreatmentProcedureService` (alta, edición, desactivar, reactivar; código vacío o en blanco normalizado a `NULL`; traducción de la violación de unicidad a `409` por nombre o por código)
+- [x] 2.2 `ProcedureController` (design.md D7) con escrituras `@PreAuthorize("hasRole('ADMIN')")`, DTOs con Bean Validation (nombre obligatorio, precio obligatorio ≥ 0 con dos decimales) y errores RFC 9457. Tests webmvc/IT de todos los scenarios de "Tarifario de procedimientos administrado por el ADMIN" (alta, sin código, editar, `MEMBER` → `403` en las cuatro escrituras, nombre repetido, código repetido, mismo nombre y código en otra clínica, datos inválidos, desactivar y reactivar) y de "Consulta del tarifario para el personal" (`MEMBER` sin capacidad lista activos, búsqueda por código, otra clínica → `404`)
 
 ## 3. Backend: tratamientos
 
