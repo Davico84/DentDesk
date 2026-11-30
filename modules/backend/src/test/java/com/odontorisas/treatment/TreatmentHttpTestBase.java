@@ -82,6 +82,36 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
         }
     }
 
+    long patient(Clinic clinic, String status) throws SQLException {
+        try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
+            return id(s, "INSERT INTO patients (organization_id, full_name, birth_date, status, created_by, updated_by) "
+                + "VALUES (" + clinic.orgId() + ", 'Otro paciente', '1990-01-01', '" + status + "', " + clinic.adminId()
+                + ", " + clinic.adminId() + ") RETURNING id");
+        }
+    }
+
+    /** Historia Clínica del paciente; sellada ({@code COMPLETED}, con la foto del firmante que exige V30) o en borrador. */
+    void history(Clinic clinic, long patientId, boolean sealed) throws SQLException {
+        try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
+            s.execute("INSERT INTO historia_clinica (organization_id, patient_id, created_by, updated_by) VALUES ("
+                + clinic.orgId() + ", " + patientId + ", " + clinic.adminId() + ", " + clinic.adminId() + ")");
+            if (sealed) {
+                s.execute("UPDATE historia_clinica SET status = 'COMPLETED', completed_at = now(), completed_by = "
+                    + "created_by, signer_full_name = 'Dra. Prueba', signer_cop_number = '12345', "
+                    + "signer_licensed_until = current_date WHERE patient_id = " + patientId);
+            }
+        }
+    }
+
+    /** Nota de consulta abierta del paciente. */
+    long note(Clinic clinic, long patientId) throws SQLException {
+        try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
+            return id(s, "INSERT INTO consultation_note (organization_id, patient_id, attended_at, created_by, updated_by) "
+                + "VALUES (" + clinic.orgId() + ", " + patientId + ", now(), " + clinic.adminId() + ", "
+                + clinic.adminId() + ") RETURNING id");
+        }
+    }
+
     static long id(Statement s, String sql) throws SQLException {
         try (ResultSet rs = s.executeQuery(sql)) {
             rs.next();

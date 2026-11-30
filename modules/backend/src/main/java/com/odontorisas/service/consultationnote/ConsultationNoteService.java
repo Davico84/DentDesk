@@ -18,6 +18,7 @@ import com.odontorisas.persistence.repository.ConsultationNoteRepository;
 import com.odontorisas.persistence.repository.HistoriaClinicaRepository;
 import com.odontorisas.persistence.repository.OrganizationSettingsRepository;
 import com.odontorisas.persistence.repository.PatientRepository;
+import com.odontorisas.persistence.repository.TreatmentRepository;
 import com.odontorisas.service.patient.PatientNotFoundException;
 import com.odontorisas.service.staff.ClinicalCapacityService;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -63,6 +64,7 @@ public class ConsultationNoteService {
     private final Clock clock;
     private final ClinicalCapacityService clinicalCapacityService;
     private final AppointmentRepository appointmentRepository;
+    private final TreatmentRepository treatmentRepository;
 
     public ConsultationNoteService(ConsultationNoteRepository noteRepository,
                                    ConsultationNoteDiagnosisRepository diagnosisRepository,
@@ -74,7 +76,8 @@ public class ConsultationNoteService {
                                    OrganizationSettingsRepository organizationSettingsRepository,
                                    Clock clock,
                                    ClinicalCapacityService clinicalCapacityService,
-                                   AppointmentRepository appointmentRepository) {
+                                   AppointmentRepository appointmentRepository,
+                                   TreatmentRepository treatmentRepository) {
         this.noteRepository = noteRepository;
         this.diagnosisRepository = diagnosisRepository;
         this.entryRepository = entryRepository;
@@ -86,6 +89,7 @@ public class ConsultationNoteService {
         this.clock = clock;
         this.clinicalCapacityService = clinicalCapacityService;
         this.appointmentRepository = appointmentRepository;
+        this.treatmentRepository = treatmentRepository;
     }
 
     /**
@@ -184,7 +188,9 @@ public class ConsultationNoteService {
         boolean empty = NoteTextFields.hasNoContent(note)
             && diagnosisRepository.countByNoteId(noteId) == 0
             && entryRepository.countByNoteId(noteId) == 0
-            && noteFindingRepository.countByNoteId(noteId) == 0;
+            && noteFindingRepository.countByNoteId(noteId) == 0
+            // Un tratamiento enlazado a la nota la hace no vacía (add-treatments): la FK de V34 no deja borrarla.
+            && treatmentRepository.countByConsultationNoteId(noteId) == 0;
         if (!empty) {
             throw new ConsultationNoteNotEmptyException();
         }

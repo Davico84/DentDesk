@@ -49,8 +49,8 @@ public class ProcedureController {
         content = @Content(mediaType = "application/json",
             array = @ArraySchema(schema = @Schema(implementation = ProcedureResponse.class))))
     @GetMapping
-    public List<ProcedureResponse> list(@RequestParam(required = false) String q,
-                                        @RequestParam(defaultValue = "false") boolean activeOnly) {
+    public List<ProcedureResponse> listProcedures(@RequestParam(required = false) String q,
+                                                  @RequestParam(defaultValue = "false") boolean activeOnly) {
         return procedureService.search(q, activeOnly).stream().map(ProcedureResponse::from).toList();
     }
 
@@ -61,7 +61,7 @@ public class ProcedureController {
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ApiProblem.class)))
     })
     @GetMapping("/{id}")
-    public ProcedureResponse get(@PathVariable Long id) {
+    public ProcedureResponse getProcedure(@PathVariable Long id) {
         return ProcedureResponse.from(procedureService.get(id));
     }
 
@@ -78,7 +78,7 @@ public class ProcedureController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
-    public ProcedureResponse create(@Valid @RequestBody ProcedureRequest request) {
+    public ProcedureResponse createProcedure(@Valid @RequestBody ProcedureRequest request) {
         return ProcedureResponse.from(procedureService.create(request.toData()));
     }
 
@@ -95,7 +95,7 @@ public class ProcedureController {
     })
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ProcedureResponse update(@PathVariable Long id, @Valid @RequestBody ProcedureRequest request) {
+    public ProcedureResponse updateProcedure(@PathVariable Long id, @Valid @RequestBody ProcedureRequest request) {
         return ProcedureResponse.from(procedureService.update(id, request.toData()));
     }
 
@@ -107,7 +107,7 @@ public class ProcedureController {
     })
     @PostMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('ADMIN')")
-    public ProcedureResponse deactivate(@PathVariable Long id) {
+    public ProcedureResponse deactivateProcedure(@PathVariable Long id) {
         return ProcedureResponse.from(procedureService.setActive(id, false));
     }
 
@@ -119,7 +119,7 @@ public class ProcedureController {
     })
     @PostMapping("/{id}/reactivate")
     @PreAuthorize("hasRole('ADMIN')")
-    public ProcedureResponse reactivate(@PathVariable Long id) {
+    public ProcedureResponse reactivateProcedure(@PathVariable Long id) {
         return ProcedureResponse.from(procedureService.setActive(id, true));
     }
 }

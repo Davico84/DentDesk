@@ -20,9 +20,29 @@ public class ClinicalCapacityRequiredException extends BusinessException {
     private final LocalDate expiredOn;
 
     public ClinicalCapacityRequiredException(ClinicalCapacityState reason, LocalDate licensedUntil) {
-        super(message(reason, licensedUntil), HttpStatus.FORBIDDEN, "clinical-capacity-required");
+        this(reason, licensedUntil, message(reason, licensedUntil));
+    }
+
+    private ClinicalCapacityRequiredException(ClinicalCapacityState reason, LocalDate licensedUntil, String message) {
+        super(message, HttpStatus.FORBIDDEN, "clinical-capacity-required");
         this.reason = reason;
         this.expiredOn = reason == ClinicalCapacityState.EXPIRED ? licensedUntil : null;
+    }
+
+    /**
+     * Leer dato clínico sin capacidad clínica (add-treatments design.md D4, ADR-0016 D3): mismo {@code 403} y
+     * motivo que la firma, con un mensaje que habla de ver, no de firmar.
+     */
+    public static ClinicalCapacityRequiredException toRead(ClinicalCapacityState reason, LocalDate licensedUntil) {
+        String message = switch (reason) {
+            case INACTIVE_MEMBERSHIP -> "Tu cuenta está inactiva en esta clínica: no puedes ver datos clínicos.";
+            case REVOKED -> "La clínica retiró tu capacidad clínica: no puedes ver datos clínicos.";
+            case NO_CREDENTIAL -> "Para ver datos clínicos, declara tu credencial profesional.";
+            case EXPIRED -> "Tu habilitación venció el " + DATE.format(licensedUntil)
+                + ": renueva tu credencial profesional para ver datos clínicos.";
+            case ENABLED -> throw new IllegalArgumentException("ENABLED no es un motivo de rechazo.");
+        };
+        return new ClinicalCapacityRequiredException(reason, licensedUntil, message);
     }
 
     private static String message(ClinicalCapacityState reason, LocalDate licensedUntil) {
