@@ -2,7 +2,14 @@ import type { Role } from "@/store/useSessionStore";
 import { PATHS } from "@/routes/paths";
 
 /** Secciones de la zona privada. Cada capacidad nueva agrega la suya al construirse. */
-export type SectionId = "home" | "patients" | "appointments" | "branding" | "staff" | "business-hours";
+export type SectionId =
+  | "home"
+  | "patients"
+  | "appointments"
+  | "branding"
+  | "staff"
+  | "business-hours"
+  | "procedures";
 
 /**
  * Política de una sección: dónde vive y quién la ve (`add-app-shell` design.md D1). Sin `roles` =
@@ -28,6 +35,8 @@ export const sections: readonly SectionConfig[] = [
   { id: "branding", path: PATHS.BRANDING, roles: ["ADMIN"] },
   { id: "staff", path: PATHS.STAFF, roles: ["ADMIN"] },
   { id: "business-hours", path: PATHS.BUSINESS_HOURS, roles: ["ADMIN"] },
+  // El tarifario lo edita solo el ADMIN; el personal lo consulta al registrar un tratamiento (add-treatments).
+  { id: "procedures", path: PATHS.PROCEDURES, roles: ["ADMIN"] },
 ];
 
 export function sectionById(id: SectionId): SectionConfig {

@@ -11,7 +11,15 @@ import { ConsultationNotesScreen } from "./ConsultationNotesScreen";
 
 // Firmar exige capacidad clínica (update-staff-professional-credential): salvo que un test diga otra cosa, quien usa
 // la pantalla puede firmar.
-beforeEach(() => server.use(...credentialHandlers({ current: ENABLED }).handlers));
+beforeEach(() =>
+  server.use(
+    ...credentialHandlers({ current: ENABLED }).handlers,
+    // La nota muestra los tratamientos de la atención (add-treatments): por defecto, ninguno.
+    http.get("*/procedures", () => HttpResponse.json([])),
+    http.get("*/patients/:id/treatments", () =>
+      HttpResponse.json({ items: [], totalRegistered: 0, enabledForTreatment: true })),
+  ),
+);
 
 const PATIENT = { id: 1, fullName: "Ada Lovelace", status: "ACTIVE", allergies: ["Látex"] };
 
@@ -503,15 +511,18 @@ describe("ConsultationNotesScreen — firma con credencial", () => {
   });
 
   it("si el servidor rechaza la firma porque venció, el aviso se actualiza y sellar queda deshabilitado", async () => {
-    let reads = 0;
+    // Vence justo cuando el servidor rechaza la firma: cualquier lectura anterior la ve vigente.
+    let expired = false;
     server.use(
-      http.get("*/me/professional-credential", () => HttpResponse.json(reads++ === 0 ? ENABLED : EXPIRED)),
-      http.post("*/patients/1/consultation-notes/10/seal", () =>
-        HttpResponse.json(
+      http.get("*/me/professional-credential", () => HttpResponse.json(expired ? EXPIRED : ENABLED)),
+      http.post("*/patients/1/consultation-notes/10/seal", () => {
+        expired = true;
+        return HttpResponse.json(
           { status: 403, type: "/errors/clinical-capacity-required", reason: "EXPIRED", expiredOn: "2026-10-20",
             detail: "Tu habilitación venció el 20/10/2026: renueva tu credencial profesional para firmar." },
           { status: 403 },
-        )),
+        );
+      }),
     );
     const user = userEvent.setup();
     renderScreen({ notes: [OPEN_COMPLETE] });

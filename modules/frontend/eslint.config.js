@@ -20,12 +20,13 @@ export const ALLOWED = {
   appointments: ["patients", "staff"],
   auth: ["staff"],
   branding: [],
-  "clinical-history": ["appointments", "dental-chart", "patients", "staff"],
+  "clinical-history": ["appointments", "dental-chart", "patients", "staff", "treatments"],
   core: [],
   "dental-chart": ["staff"],
   home: ["patients"],
   patients: [],
   staff: [],
+  treatments: ["patients", "staff"],
 };
 
 // Un bloque por módulo, con `files` DISJUNTOS y generados en un solo bucle: en flat config, si un
