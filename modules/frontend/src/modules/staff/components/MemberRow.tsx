@@ -1,16 +1,17 @@
 import { motion } from "framer-motion";
+import { ShieldCheck, ShieldOff, UserCheck, UserX } from "lucide-react";
 import { Monogram } from "@/modules/core/components/Monogram";
 import { ROLE_LABEL } from "@/modules/core/auth/roleLabel";
-import { Button } from "@/modules/core/ui/button";
+import { RowActionsMenu } from "@/modules/core/components/RowActionsMenu";
 import type { MemberResponse } from "@/modules/core/services/generated/model";
 import { ClinicalCapacityBadge } from "./ClinicalCapacityBadge";
 import { MemberStatusBadge } from "./MemberStatusBadge";
 
 /**
  * Una fila del personal: monograma, nombre + correo + capacidad clínica, rol, estado y las acciones de desactivar o
- * reactivar y de retirar o restituir la capacidad clínica. Sin acciones sobre la propia fila ni sobre un
- * administrador (spec staff); las confirmaciones las abre el padre. A un miembro inactivo no se le ofrece el retiro:
- * ya no puede firmar.
+ * reactivar y de retirar o restituir la capacidad clínica, en el menú de la fila. Sin acciones sobre la propia fila ni
+ * sobre un administrador (spec staff); las confirmaciones las abre el padre. A un miembro inactivo no se le ofrece el
+ * retiro: ya no puede firmar.
  */
 export function MemberRow({
   member,
@@ -34,7 +35,7 @@ export function MemberRow({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ type: "spring", stiffness: 500, damping: 32, mass: 0.5 }}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+      className="flex items-center gap-x-4 px-4 py-3"
     >
       <Monogram name={name} tone={active ? "primary" : "secondary"} className="size-10" />
       <div className="min-w-0 flex-1">
@@ -54,34 +55,24 @@ export function MemberRow({
         {member.role ? ROLE_LABEL[member.role] : ""}
       </span>
       <span className="sm:w-20"><MemberStatusBadge status={member.status} /></span>
-      {/* En celular, la acción baja a su propia línea alineada con el texto (no trunca el nombre); desde sm, columna
-          de ancho fijo para alinear rol y estado aunque la fila no tenga botón. */}
-      <div
-        className={
-          manageable
-            ? "flex basis-full flex-wrap gap-2 pl-14 sm:basis-auto sm:w-64 sm:justify-end sm:pl-0"
-            : "hidden sm:block sm:w-64"
-        }
-      >
-        {manageable && active ? (
-          <Button
-            variant="outline"
-            className="h-11 rounded-xl"
-            onClick={() => onToggleCapacity(member)}
-            aria-label={`${revoked ? "Restituir" : "Retirar"} la capacidad clínica de ${name}`}
-          >
-            {revoked ? "Restituir capacidad" : "Retirar capacidad"}
-          </Button>
-        ) : null}
+      {/* Columna de ancho fijo: rol y estado quedan alineados aunque la fila no tenga acciones. */}
+      <div className="flex w-11 justify-end">
         {manageable ? (
-          <Button
-            variant="outline"
-            className="h-11 rounded-xl"
-            onClick={() => onToggleStatus(member)}
-            aria-label={`${active ? "Desactivar" : "Reactivar"} a ${name}`}
-          >
-            {active ? "Desactivar" : "Reactivar"}
-          </Button>
+          <RowActionsMenu
+            label={`Acciones de ${name}`}
+            actions={[
+              ...(active
+                ? [
+                    revoked
+                      ? { label: "Restituir capacidad clínica", icon: ShieldCheck, onSelect: () => onToggleCapacity(member) }
+                      : { label: "Retirar capacidad clínica", icon: ShieldOff, onSelect: () => onToggleCapacity(member) },
+                  ]
+                : []),
+              active
+                ? { label: "Desactivar", icon: UserX, onSelect: () => onToggleStatus(member) }
+                : { label: "Reactivar", icon: UserCheck, onSelect: () => onToggleStatus(member) },
+            ]}
+          />
         ) : null}
       </div>
     </motion.li>

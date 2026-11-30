@@ -1,9 +1,13 @@
-import { Pencil } from "lucide-react";
-import { Button } from "@/modules/core/ui/button";
+import { Pencil, Power, PowerOff } from "lucide-react";
+import { RowActionsMenu } from "@/modules/core/components/RowActionsMenu";
 import type { ProcedureResponse } from "@/modules/core/services/generated/model";
 import { formatPen } from "../utils/treatmentDisplay";
+import { ProcedureStatusBadge } from "./ProcedureStatusBadge";
 
-/** Un procedimiento del tarifario: nombre, código, precio y sus acciones (editar, desactivar o reactivar). */
+/**
+ * Un procedimiento del tarifario: nombre, código, estado y precio, con sus acciones (editar, desactivar o reactivar) en
+ * el menú de la fila. Uno desactivado se apaga pero no se tacha: no se borró, solo deja de ofrecerse.
+ */
 export function ProcedureRow({
   procedure,
   onEdit,
@@ -14,25 +18,36 @@ export function ProcedureRow({
   onToggleActive: () => void;
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3">
+    <li className="flex items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className={procedure.active ? "font-medium" : "font-medium text-muted-foreground line-through"}>
-          {procedure.name}
-        </p>
-        <p className="text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={procedure.active ? "truncate font-medium" : "truncate font-medium text-muted-foreground"}>
+            {procedure.name}
+          </span>
+          <ProcedureStatusBadge active={procedure.active} />
+        </div>
+        <span className="block text-xs text-muted-foreground">
           {procedure.code ? `Código ${procedure.code}` : "Sin código"}
-          {procedure.active ? "" : " · Desactivado"}
-        </p>
+        </span>
       </div>
-      <span className="font-mono text-sm tabular-nums">{formatPen(procedure.price)}</span>
-      <div className="flex gap-1">
-        <Button variant="ghost" size="sm" onClick={onEdit} aria-label={`Editar ${procedure.name}`}>
-          <Pencil className="size-4" aria-hidden="true" />
-        </Button>
-        <Button variant="outline" size="sm" onClick={onToggleActive}>
-          {procedure.active ? "Desactivar" : "Reactivar"}
-        </Button>
-      </div>
+      <span
+        className={
+          procedure.active
+            ? "font-mono text-sm tabular-nums"
+            : "font-mono text-sm tabular-nums text-muted-foreground"
+        }
+      >
+        {formatPen(procedure.price)}
+      </span>
+      <RowActionsMenu
+        label={`Acciones de ${procedure.name}`}
+        actions={[
+          { label: "Editar", icon: Pencil, onSelect: onEdit },
+          procedure.active
+            ? { label: "Desactivar", icon: PowerOff, onSelect: onToggleActive }
+            : { label: "Reactivar", icon: Power, onSelect: onToggleActive },
+        ]}
+      />
     </li>
   );
 }

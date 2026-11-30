@@ -12,10 +12,12 @@ type Procedure = { id: number; name: string; code?: string; price: number; activ
 
 let procedures: Procedure[];
 let lastBody: Record<string, unknown> | null;
+let deactivated: boolean;
 
 beforeEach(() => {
   procedures = [{ id: 1, name: "Obturación simple", code: "D2140", price: 80, active: true }];
   lastBody = null;
+  deactivated = false;
   server.use(
     http.get("*/procedures", () => HttpResponse.json(procedures)),
     http.post("*/procedures", async ({ request }) => {
@@ -35,6 +37,15 @@ beforeEach(() => {
       const created = { id: 2, active: true, ...(lastBody as object) } as Procedure;
       procedures = [...procedures, created];
       return HttpResponse.json(created, { status: 201 });
+    }),
+    http.post("*/procedures/1/deactivate", () => {
+      deactivated = true;
+      procedures = [{ ...procedures[0], active: false }];
+      return HttpResponse.json(procedures[0]);
+    }),
+    http.post("*/procedures/1/reactivate", () => {
+      procedures = [{ ...procedures[0], active: true }];
+      return HttpResponse.json(procedures[0]);
     }),
     http.put("*/procedures/1", async ({ request }) => {
       lastBody = (await request.json()) as Record<string, unknown>;
@@ -59,6 +70,7 @@ describe("ProceduresSettingsScreen", () => {
     const list = await screen.findByRole("list", { name: "Procedimientos del tarifario" });
     expect(within(list).getByText("Obturación simple")).toBeInTheDocument();
     expect(within(list).getByText("Código D2140")).toBeInTheDocument();
+    expect(within(list).getByText("Activo")).toBeInTheDocument();
     expect(within(list).getByText(/80\.00/)).toBeInTheDocument();
   });
 
@@ -76,7 +88,8 @@ describe("ProceduresSettingsScreen", () => {
   it("edita el precio de un procedimiento", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ProceduresSettingsScreen />);
-    await user.click(await screen.findByRole("button", { name: "Editar Obturación simple" }));
+    await user.click(await screen.findByRole("button", { name: "Acciones de Obturación simple" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Editar" }));
     const dialog = await screen.findByRole("dialog");
     const price = within(dialog).getByLabelText(/Precio/);
 
@@ -120,5 +133,30 @@ describe("ProceduresSettingsScreen", () => {
 
     expect(await within(dialog).findByText(/hasta dos decimales/)).toBeInTheDocument();
     expect(lastBody).toBeNull();
+  });
+  it("desactivar pide confirmación; cancelar no cambia nada", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProceduresSettingsScreen />);
+    await user.click(await screen.findByRole("button", { name: "Acciones de Obturación simple" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Desactivar" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/Los tratamientos ya registrados no cambian/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(deactivated).toBe(false);
+  });
+
+  it("al confirmar, el procedimiento queda desactivado y se ofrece reactivarlo", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProceduresSettingsScreen />);
+    await user.click(await screen.findByRole("button", { name: "Acciones de Obturación simple" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Desactivar" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Desactivar" }));
+
+    expect(await screen.findByText("Desactivado")).toBeInTheDocument();
+    expect(deactivated).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Acciones de Obturación simple" }));
+    expect(await screen.findByRole("menuitem", { name: "Reactivar" })).toBeInTheDocument();
   });
 });

@@ -24,6 +24,17 @@ function renderAt(url = "/settings/staff") {
 const personal = () => screen.findByRole("list", { name: "Personal de la clínica" });
 const invitationsList = () => screen.findByRole("list", { name: "Invitaciones de la clínica" });
 
+/** Abre el menú "⋯" de la fila de `name` y elige la acción `action` (o devuelve el menú si no se pasa). */
+async function rowAction(user: ReturnType<typeof userEvent.setup>, name: string, action: string) {
+  await user.click(screen.getByRole("button", { name: `Acciones de ${name}` }));
+  await user.click(await screen.findByRole("menuitem", { name: action }));
+}
+
+async function rowActions(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole("button", { name: `Acciones de ${name}` }));
+  return (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+}
+
 describe("StaffManagement — pestaña Personal", () => {
   it("muestra a cada miembro con su rol y estado, incluido el administrador", async () => {
     server.use(...staffHandlers().handlers);
@@ -64,8 +75,10 @@ describe("StaffManagement — pestaña Personal", () => {
     await personal();
     expect(screen.queryByRole("button", { name: /Ana Admin/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Otra Admin/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Desactivar a María Ruiz" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reactivar a Luis Pérez" })).toBeInTheDocument();
+    const user = userEvent.setup();
+    expect(await rowActions(user, "María Ruiz")).toContain("Desactivar");
+    await user.keyboard("{Escape}");
+    expect(await rowActions(user, "Luis Pérez")).toEqual(["Reactivar"]);
   });
 
   it("desactivar pide confirmación y, al aceptar, envía el cambio", async () => {
@@ -74,7 +87,7 @@ describe("StaffManagement — pestaña Personal", () => {
     const user = userEvent.setup();
     renderAt();
     await personal();
-    await user.click(screen.getByRole("button", { name: "Desactivar a María Ruiz" }));
+    await rowAction(user, "María Ruiz", "Desactivar");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/No podrá iniciar sesión/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Desactivar" }));
@@ -87,7 +100,7 @@ describe("StaffManagement — pestaña Personal", () => {
     const user = userEvent.setup();
     renderAt();
     await personal();
-    await user.click(screen.getByRole("button", { name: "Desactivar a María Ruiz" }));
+    await rowAction(user, "María Ruiz", "Desactivar");
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls.statusChanges).toEqual([]);
@@ -112,9 +125,10 @@ describe("StaffManagement — capacidad clínica", () => {
     server.use(...staffHandlers().handlers);
     renderAt();
     await personal();
-    expect(screen.queryByRole("button", { name: /capacidad clínica de Ana Admin/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /capacidad clínica de Otra Admin/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /capacidad clínica de Luis Pérez/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Acciones de Ana Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Acciones de Otra Admin" })).not.toBeInTheDocument();
+    // Luis Pérez está inactivo: su menú solo ofrece reactivarlo.
+    expect(await rowActions(userEvent.setup(), "Luis Pérez")).toEqual(["Reactivar"]);
   });
 
   it("retirar pide confirmación y, al aceptar, envía el retiro", async () => {
@@ -123,7 +137,7 @@ describe("StaffManagement — capacidad clínica", () => {
     const user = userEvent.setup();
     renderAt();
     await personal();
-    await user.click(screen.getByRole("button", { name: "Retirar la capacidad clínica de María Ruiz" }));
+    await rowAction(user, "María Ruiz", "Retirar capacidad clínica");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/Lo que ya firmó sigue válido/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Retirar" }));
@@ -136,7 +150,7 @@ describe("StaffManagement — capacidad clínica", () => {
     const user = userEvent.setup();
     renderAt();
     await personal();
-    await user.click(screen.getByRole("button", { name: "Retirar la capacidad clínica de María Ruiz" }));
+    await rowAction(user, "María Ruiz", "Retirar capacidad clínica");
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls.capacityChanges).toEqual([]);
@@ -148,7 +162,7 @@ describe("StaffManagement — capacidad clínica", () => {
     const user = userEvent.setup();
     renderAt();
     await personal();
-    await user.click(screen.getByRole("button", { name: "Restituir la capacidad clínica de Rosa Vega" }));
+    await rowAction(user, "Rosa Vega", "Restituir capacidad clínica");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/si su credencial está vigente/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Restituir" }));

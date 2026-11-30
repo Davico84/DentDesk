@@ -4,6 +4,7 @@ import { DataState } from "@/modules/core/components/DataState";
 import { PageContainer } from "@/modules/core/components/PageContainer";
 import { useDebouncedValue } from "@/modules/core/hooks/useDebouncedValue";
 import { Button } from "@/modules/core/ui/button";
+import { ConfirmDialog } from "@/modules/core/ui/confirm-dialog";
 import { Input } from "@/modules/core/ui/input";
 import type { ProcedureResponse } from "@/modules/core/services/generated/model";
 import { useProcedures, useSetProcedureActive } from "../hooks/useTreatmentsApi";
@@ -24,6 +25,18 @@ export function ProcedureCatalog() {
   const setActive = useSetProcedureActive();
   const [editing, setEditing] = useState<ProcedureResponse | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [deactivating, setDeactivating] = useState<ProcedureResponse | null>(null);
+
+  // Desactivar se confirma (deja de ofrecerse al registrar); reactivar no quita nada y va directo.
+  const toggleActive = (procedure: ProcedureResponse) => {
+    if (procedure.active) setDeactivating(procedure);
+    else setActive.mutate({ id: procedure.id, active: true });
+  };
+
+  const confirmDeactivate = () => {
+    if (!deactivating) return;
+    setActive.mutate({ id: deactivating.id, active: false }, { onSettled: () => setDeactivating(null) });
+  };
 
   const openForm = (procedure: ProcedureResponse | null) => {
     setEditing(procedure);
@@ -79,7 +92,7 @@ export function ProcedureCatalog() {
                 key={procedure.id}
                 procedure={procedure}
                 onEdit={() => openForm(procedure)}
-                onToggleActive={() => setActive.mutate({ id: procedure.id, active: !procedure.active })}
+                onToggleActive={() => toggleActive(procedure)}
               />
             ))}
           </ul>
@@ -87,6 +100,15 @@ export function ProcedureCatalog() {
       </div>
 
       <ProcedureFormDialog procedure={editing} open={formOpen} onOpenChange={setFormOpen} />
+      <ConfirmDialog
+        open={deactivating !== null}
+        onOpenChange={(open) => (open ? null : setDeactivating(null))}
+        title={`¿Desactivar ${deactivating?.name ?? ""}?`}
+        description="Dejará de ofrecerse al registrar tratamientos. Los tratamientos ya registrados no cambian y puedes reactivarlo cuando quieras."
+        confirmLabel="Desactivar"
+        onConfirm={confirmDeactivate}
+        pending={setActive.isPending}
+      />
     </PageContainer>
   );
 }
