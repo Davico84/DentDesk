@@ -40,9 +40,9 @@
 
 - [ ] 6.1 `pnpm validate` y `mvn verify` en verde; `openspec validate add-treatments --strict`
 - [ ] 6.2 Prueba manual con datos falsos en local: cargar tarifario, registrar general / pieza con superficies / rango, precio ajustado, cambio posterior del tarifario sin efecto, registrar desde la nota, anular, intento sin Historia sellada, sin capacidad clínica (registrar y ver) y como `MEMBER`
-- [ ] 6.3 `docs/domain.md`: reemplazar el bosquejo de `Treatment`/`DentalNote`/`Consent` por el modelo real (tarifario, tratamiento y anulación de solo inserción, clase clínica; `DentalNote` descartada; `Consent` pendiente)
+- [x] 6.3 `docs/domain.md`: reemplazar el bosquejo de `Treatment`/`DentalNote`/`Consent` por el modelo real (tarifario, tratamiento y anulación de solo inserción, clase clínica; `DentalNote` descartada; `Consent` pendiente)
 - [ ] 6.4 `docs/vision.md`: al marcar `treatments` como construida, conservar el aviso del consentimiento informado como bloqueante del primer paciente real (`ADR-0016`), que entró en el propose
-- [ ] 6.5 `ADR-0016`: anotar que `treatments` es la primera capacidad con la puerta de lectura clínica (D2/D3) y `ADR-0014`: anotar que tratamientos y anulaciones aplican D4 por solo inserción; actualizar sus filas en `docs/compliance/regulatory-matrix.md`
+- [x] 6.5 `ADR-0016`: anotar que `treatments` es la primera capacidad con la puerta de lectura clínica (D2/D3) y `ADR-0014`: anotar que tratamientos y anulaciones aplican D4 por solo inserción; actualizar sus filas en `docs/compliance/regulatory-matrix.md`
 
 ## Workflow follow-up
 
