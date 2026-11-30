@@ -55,7 +55,7 @@ Esta clasificación es también la que alimenta D5 (qué se cifra) y D4 (qué ac
 
 Un usuario sin rol clínico que pide un recurso clínico recibe un **rechazo explícito**, no una respuesta con los campos clínicos vacíos o recortados.
 
-> 🚧 **Implementado en parte** (2026-11-30) por [`add-treatments`](../../openspec/changes/add-treatments/design.md) (D4): los **tratamientos** son la primera capacidad que nace con esta puerta — leerlos exige capacidad clínica efectiva y sin ella se responde `403` con el motivo, nunca una lista vacía. El tarifario es administrativo. Historia, odontograma y notas siguen abiertos al personal hasta su change propio.
+> 🚧 **Implementado en parte** (2026-11-30) por [`add-treatments`](../../openspec/changes/archive/2026-11-30-add-treatments/design.md) (D4): los **tratamientos** son la primera capacidad que nace con esta puerta — leerlos exige capacidad clínica efectiva y sin ella se responde `403` con el motivo, nunca una lista vacía. El tarifario es administrativo. Historia, odontograma y notas siguen abiertos al personal hasta su change propio.
 
 **Por qué no filtrar el payload**, que es lo que sugiere el análisis del COP:
 
