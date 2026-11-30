@@ -10,6 +10,7 @@ import { NOTE_TEXT_FIELDS, backgroundCategoryOptions } from "./noteOptions";
 import { labelOf } from "./diagnosisOptions";
 import { SignedByLine } from "@/modules/staff/components/SignedByLine";
 import { ScheduleNextAppointmentLink } from "@/modules/appointments/components/ScheduleNextAppointmentLink";
+import { NoteTreatments } from "@/modules/treatments/components/NoteTreatments";
 
 /**
  * Una nota sellada, en lectura (spec: <i>Sellado irreversible de la nota</i>). Cada corrección se
@@ -138,6 +139,8 @@ export function SealedNoteCard({
         ) : null}
         </div>
       ) : null}
+
+      <NoteTreatments patientId={patientId} noteId={note.id as number} />
 
       {canCorrect ? (
         <CorrectionDialog

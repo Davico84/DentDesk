@@ -112,7 +112,10 @@ public final class TenantTableClassification {
                     "dental_chart_block", "bloques del odontograma",
                     "dental_chart_finding", "hallazgos del odontograma",
                     "dental_chart_finding_tooth", "piezas de un hallazgo del odontograma",
-                    "appointments", "agenda de la clínica"),
+                    "appointments", "agenda de la clínica",
+                    "treatment_procedure", "tarifario de la clínica",
+                    "treatment", "tratamientos realizados del paciente",
+                    "treatment_annulment", "anulaciones de tratamientos"),
             // 2. Aisladas por identidad: RLS forzada con política por usuario.
             ordered(
                     "memberships", "pertenencia del usuario: se aísla por user_id (y ADMIN de la clínica, V28)",

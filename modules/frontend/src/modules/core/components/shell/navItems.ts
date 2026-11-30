@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarDays, Clock, House, Palette, Users } from "lucide-react";
+import { CalendarDays, Clock, House, Palette, ReceiptText, Users } from "lucide-react";
 import type { Role } from "@/store/useSessionStore";
 import { canAccess, sections, type SectionId } from "@/modules/core/config/sections";
 
@@ -20,6 +20,7 @@ const PRESENTATION: Record<SectionId, Pick<NavItemConfig, "label" | "icon" | "en
   branding: { label: "Marca", icon: Palette },
   staff: { label: "Personal", icon: Users },
   "business-hours": { label: "Horario de atención", icon: Clock },
+  procedures: { label: "Tarifario", icon: ReceiptText },
 };
 
 /** Ítems de navegación visibles para un rol, en el orden de `sections`. */

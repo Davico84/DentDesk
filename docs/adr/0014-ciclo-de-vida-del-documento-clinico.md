@@ -91,6 +91,8 @@ La exportación **transporta** el hash y (cuando exista) la firma como evidencia
 
 ### D4 — Inmutabilidad también en la base, no solo en el servicio
 
+> ✅ **Aplicado también a los tratamientos** (2026-11-30, [`add-treatments`](../../openspec/changes/archive/2026-11-30-add-treatments/design.md) D1/D2): un tratamiento no tiene estado "sellable", nace inmutable. Se resolvió con la alternativa que aquí se descartó para los documentos con borrador —tablas de **solo inserción**—, porque no hay borrador que proteger: `REVOKE UPDATE, DELETE` al rol de la aplicación más un trigger que rechaza también al dueño (`V34`). La anulación es un asiento aparte. El hash de D1 sigue pendiente para todos los documentos.
+
 Hoy la inmutabilidad se aplica en el servicio y está testeada. La norma (NTS 139 **5.3.1 (8) b** · **5.3.3 j**; esta línea citaba 5.4.1 i, inexistente — [`ADR-0018`](0018-cumplimiento-nts-139-y-cop.md) D3) pide además que la **capa de persistencia** no admita la operación. Dos medidas, precisas:
 
 | Medida | Cómo |

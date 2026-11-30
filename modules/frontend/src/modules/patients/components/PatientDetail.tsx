@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ClipboardList, NotebookPen, Pencil, Smile, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, NotebookPen, Pencil, Smile, Stethoscope, Users } from "lucide-react";
 import { Button } from "@/modules/core/ui/button";
 import { cn } from "@/modules/core/utils/cn";
 import { buttonVariants } from "@/modules/core/ui/button-variants";
 import { ConfirmDialog } from "@/modules/core/ui/confirm-dialog";
 import { InfoCard, InfoRow } from "@/modules/core/components/InfoCard";
 import { patientsListPath } from "@/modules/patients/utils/listNavigation";
-import { clinicalHistoryPath, consultationNotesPath, dentalChartPath, patientEditPath } from "@/routes/paths";
+import {
+  clinicalHistoryPath,
+  consultationNotesPath,
+  dentalChartPath,
+  patientEditPath,
+  treatmentsPath,
+} from "@/routes/paths";
 import {
   useDeactivatePatient,
   usePatient,
@@ -76,7 +82,7 @@ export function PatientDetail() {
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <nav aria-label="Documentos clínicos" className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <nav aria-label="Documentos clínicos" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <Link to={clinicalHistoryPath(id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), DOC_LINK_MOBILE)}>
               <ClipboardList className="mr-2 size-4 max-sm:mr-0" />
               Historia Clínica
@@ -88,6 +94,10 @@ export function PatientDetail() {
             <Link to={dentalChartPath(id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), DOC_LINK_MOBILE)}>
               <Smile className="mr-2 size-4 max-sm:mr-0" />
               Odontograma
+            </Link>
+            <Link to={treatmentsPath(id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), DOC_LINK_MOBILE)}>
+              <Stethoscope className="mr-2 size-4 max-sm:mr-0" />
+              Tratamientos
             </Link>
           </nav>
           <div className="flex flex-wrap items-center gap-2">

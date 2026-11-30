@@ -50,7 +50,7 @@ export function FormField<T extends FieldValues>({
   placeholder?: string;
   /** Tope duro de caracteres: impedir que se pase es mejor que avisarle después. */
   maxLength?: number;
-  inputMode?: "text" | "numeric" | "tel" | "email";
+  inputMode?: "text" | "numeric" | "decimal" | "tel" | "email";
   /** El valor del campo se registra como `number` (o `undefined` si está vacío), no `string`. */
   valueAsNumber?: boolean;
 }) {

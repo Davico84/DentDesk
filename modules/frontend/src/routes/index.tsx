@@ -5,6 +5,8 @@ import { HomeScreen } from "@/screens/home/HomeScreen";
 import { BrandingSettingsScreen } from "@/screens/settings/BrandingSettingsScreen";
 import { AppointmentsScreen } from "@/screens/appointments/AppointmentsScreen";
 import { BusinessHoursSettingsScreen } from "@/screens/settings/BusinessHoursSettingsScreen";
+import { ProceduresSettingsScreen } from "@/screens/settings/ProceduresSettingsScreen";
+import { PatientTreatmentsScreen } from "@/screens/treatments/PatientTreatmentsScreen";
 import { StaffSettingsScreen } from "@/screens/settings/StaffSettingsScreen";
 import { PatientListScreen } from "@/screens/patients/PatientListScreen";
 import { PatientFormScreen } from "@/screens/patients/PatientFormScreen";
@@ -63,11 +65,13 @@ export const appRoutes: RouteObject[] = [
             { path: PATHS.CLINICAL_HISTORY, element: <ClinicalHistoryScreen /> },
             { path: PATHS.DENTAL_CHART, element: <DentalChartScreen /> },
             { path: PATHS.CONSULTATION_NOTES, element: <ConsultationNotesScreen /> },
+            { path: PATHS.TREATMENTS, element: <PatientTreatmentsScreen /> },
           ]),
           section("appointments", [{ path: PATHS.APPOINTMENTS, element: <AppointmentsScreen /> }]),
           section("branding", [{ path: PATHS.BRANDING, element: <BrandingSettingsScreen /> }]),
           section("staff", [{ path: PATHS.STAFF, element: <StaffSettingsScreen /> }]),
           section("business-hours", [{ path: PATHS.BUSINESS_HOURS, element: <BusinessHoursSettingsScreen /> }]),
+          section("procedures", [{ path: PATHS.PROCEDURES, element: <ProceduresSettingsScreen /> }]),
           // De la persona, no una sección de la clínica: cualquier autenticado, sin ítem en la barra
           // lateral (se llega desde el menú de la cuenta). update-authentication-my-profile D6.
           { path: PATHS.PROFILE, element: <ProfileScreen /> },

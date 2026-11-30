@@ -60,6 +60,11 @@ public abstract class AbstractRlsIntegrationTest extends AbstractIntegrationTest
             // Funciones con EXECUTE revocado a PUBLIC (V32 clinic_capacity_facts): en producción el rol existe
             // al migrar y la migración se lo concede; acá el rol puede nacer antes o después.
             s.execute("GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO " + APP_USER);
+            // Tablas de solo inserción (V34, add-treatments design.md D2): la migración le quita UPDATE/DELETE al
+            // rol de app y el GRANT de arriba se los devolvería, con lo que el test dejaría de probar producción.
+            s.execute("DO $$ BEGIN IF to_regclass('public.treatment') IS NOT NULL THEN "
+                + "REVOKE UPDATE, DELETE ON treatment, treatment_annulment FROM " + APP_USER + "; "
+                + "REVOKE DELETE ON treatment_procedure FROM " + APP_USER + "; END IF; END $$");
         }
     }
 }

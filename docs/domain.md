@@ -259,20 +259,30 @@ El estado dental según **NTS 188** (RM 559-2022), anexo obligatorio de la histo
 >
 > **Pendiente (fase 2, junto con `update-clinical-history`)**: odontograma de **evolución** (bloques nuevos por evento, comparación entre fechas) y el odontograma **final** que pide NTS 139.
 
-### `treatments` → **Treatment + DentalNote + Consent** (las ACCIONES)
+### `treatments` → **TreatmentProcedure + Treatment + TreatmentAnnulment** (las ACCIONES)
 
-Lo que el odontólogo *hace*, con su coste y su consentimiento. Al completarse, **actualiza el estado** que gestiona `dental-chart`.
+Lo que el odontólogo **hizo** y cuánto cuesta (`add-treatments`). Solo lo **realizado**: lo planificado es una intención y vive en `treatment-plans` (`ADR-0012`). Hoy el tratamiento **referencia** piezas y superficies; el asiento automático en el odontograma llega con el odontograma de evolución (fase 2).
 
-**Treatment** (procedimiento realizado o planificado)
-- `patient` (FK), `appointment` (FK, opcional), `dentist` (FK → User), `fdi` (opcional: pieza afectada), `surfaces` (superficies afectadas; opcional), `procedureType`, `status` (`PLANNED`/`IN_PROGRESS`/`DONE`), `date`, `cost`
-- Al completarse, registra el cambio de estado en `dental-chart` como un **asiento nuevo** (odontograma de evolución, fase 2): el odontograma inicial sellado no se toca.
+**TreatmentProcedure** (tarifario de la clínica; dato **administrativo**, `ADR-0016` D2)
+- `name` (único en la clínica sin distinguir mayúsculas), `code` (opcional, único si existe; sin código = `NULL`), `price` (soles, ≥ 0, dos decimales), `active`
+- Lo escribe solo el `ADMIN`; lo consulta todo el personal. Se desactiva, **nunca se borra**.
 
-**DentalNote** (notas clínicas)
-- `patient` (FK), `tooth`/`fdi` (opcional: nota sobre una pieza), `treatment` (FK opcional), `text`, `author` (FK → User), `createdAt`
+**Treatment** (tratamiento realizado; dato **clínico**, `ADR-0016` D2/D3)
+- `patient` (FK), `procedure` (FK) + **copia** de `procedureName`, `procedureCode` y `price` al registrar (el precio es ajustable en el registro; un cambio posterior del tarifario no lo altera)
+- `performedOn` (día clínico, no posterior a hoy en la zona de la clínica), `registeredAt` (instante real)
+- Ubicación: `locationKind` (`GENERAL` / `TOOTH` con superficies opcionales que apliquen a la pieza / `TOOTH_RANGE` de dos o más piezas en orden), `teeth` y `surfaces` como arreglos en la fila
+- `observation` (opcional), `consultationNote` (FK opcional, del mismo paciente; la nota no se modifica y, con tratamientos enlazados, deja de estar vacía y no se descarta)
+- Firma: quién lo registró y su credencial **fotografiada** (nombre, COP, "habilitado hasta"), como la admisión y la nota (`ADR-0016` D1)
+- Gate: paciente activo con Historia Clínica sellada (`enabledForTreatment`, `ADR-0011`) y capacidad clínica efectiva de quien registra
+- **Solo inserción** (`ADR-0014` D4): sin `UPDATE`/`DELETE` para el rol de la aplicación y trigger que rechaza también al dueño. No se edita: se anula y se registra otro.
 
-**Consent** (consentimiento informado, por tratamiento)
-- `treatment` (FK), `type`, `grantedBy` (`PATIENT` | `GUARDIAN`), `signedAt`, `document` (opcional: archivo/referencia firmada)
-- En **menores**, `grantedBy = GUARDIAN` (usa los datos de responsable del `Patient`).
+**TreatmentAnnulment** (anulación como asiento propio)
+- `treatment` (FK, a lo sumo una), `reason` (obligatorio), firma fotografiada de quien anula, `annulledAt`
+- Solo anula **quien registró** el tratamiento. El estado `REGISTRADO`/`ANULADO` se **deriva** de que exista la anulación; el anulado sigue visible y no suma al total del paciente.
+
+**Leer tratamientos** exige capacidad clínica en la clínica activa: sin ella, `403` con el motivo, nunca una lista vacía o recortada. La vista para cobrar (procedimiento, fecha, precio) será un recurso administrativo de `patient-billing`.
+
+> **Descartados del bosquejo:** `DentalNote` (la nota clínica es la nota de consulta, `ADR-0020`) y el `status` `PLANNED`/`IN_PROGRESS`/`DONE` (`ADR-0012`). **Pendiente:** `Consent` — el consentimiento informado como **prueba** (`ADR-0016` D6, `ADR-0007`) llega en un change propio y ⚠️ **bloquea el primer paciente real**.
 
 > **Dentición por edad.** La dentición visible en el odontograma se deriva de `Patient.birthDate`:
 > - Menores: **temporal** (51–85) o **mixta** (temporal + permanente en erupción).
@@ -305,8 +315,8 @@ La **ficha dental** es una **vista/pantalla** del frontend (no una entidad nueva
 |---|---|---|
 | Cabecera del paciente | `Patient` | `patients` |
 | **Odontograma** interactivo (FDI, cinco formas de localización, permanente+temporal) | `DentalChartBlock` + `DentalChartFinding` (+ `DentalChartFindingTooth`) | **`dental-chart`** |
-| Registro de **tratamientos** (por pieza/superficie) | `Treatment` | `treatments` |
-| **Notas dentales** | `DentalNote` | `treatments` |
+| Registro de **tratamientos** realizados (general, pieza/superficies o rango) | `Treatment` (+ `TreatmentAnnulment`, tarifario `TreatmentProcedure`) | `treatments` |
+| **Notas clínicas** de la atención | `ConsultationNote` | `clinical-history` |
 | **Pagos** del paciente / por tratamiento | `Invoice` + `InvoiceLine → Treatment` | `patient-billing` |
 | Imágenes (radiografías/fotos) | `Image` | `images` |
 | Historial de citas | `Appointment` | `appointments` |
@@ -348,16 +358,16 @@ erDiagram
     Patient ||--o{ Appointment : "reserva"
     Appointment |o--o| ConsultationNote : "atendida con"
     Patient ||--o{ Treatment : "recibe"
-    Appointment ||--o| Treatment : "origina"
+    TreatmentProcedure ||--o{ Treatment : "tarifa (copiada)"
+    ConsultationNote |o--o{ Treatment : "registrado en"
+    Treatment ||--o| TreatmentAnnulment : "anulado por"
     Patient ||--o{ Image : "tiene"
     Treatment ||--o{ Image : "documenta"
     Patient ||--o| DentalChartBlock : "odontograma inicial"
     DentalChartBlock ||--o{ DentalChartFinding : "registra"
     DentalChartFinding ||--o{ DentalChartFindingTooth : "abarca (rango)"
     DentalFindingCatalog ||--o{ DentalChartFinding : "clasifica"
-    Patient ||--o{ DentalNote : "tiene"
-    Treatment ||--o{ DentalNote : "documenta"
-    Treatment ||--o| Consent : "requiere"
+    Treatment ||--o| Consent : "requiere (pendiente)"
     Patient ||--o{ Invoice : "se le factura"
     Invoice ||--|{ InvoiceLine : "contiene"
     InvoiceLine }o--o| Treatment : "cobra"
@@ -513,16 +523,39 @@ erDiagram
         Instant statusChangedAt
         Long statusChangedBy FK
     }
+    TreatmentProcedure {
+        Long id PK
+        Long organizationId FK
+        String name "UK por clínica (sin mayúsculas)"
+        String code "opcional, UK por clínica"
+        Decimal price
+        Boolean active
+    }
     Treatment {
         Long id PK
+        Long organizationId FK
         Long patientId FK
-        Long appointmentId FK
-        Long dentistId FK
-        String fdi
-        String surfaces
-        String procedureType
-        String status
-        Decimal cost
+        Long procedureId FK
+        String procedureName "copia"
+        String procedureCode "copia"
+        Decimal price "copia, ajustable"
+        Date performedOn
+        String locationKind
+        Short[] teeth
+        String[] surfaces
+        String observation
+        Long consultationNoteId FK
+        Long signedByUserId FK
+        String signerCopNumber
+        Instant registeredAt
+    }
+    TreatmentAnnulment {
+        Long id PK
+        Long organizationId FK
+        Long treatmentId FK "UK"
+        String reason
+        Long signedByUserId FK
+        Instant annulledAt
     }
     DentalChartBlock {
         Long id PK
@@ -566,14 +599,6 @@ erDiagram
         String colorBehavior
         Boolean requiresGrade
         Boolean requiresSpecification
-    }
-    DentalNote {
-        Long id PK
-        Long patientId FK
-        String fdi
-        Long treatmentId FK
-        String text
-        Long authorId FK
     }
     Consent {
         Long id PK
