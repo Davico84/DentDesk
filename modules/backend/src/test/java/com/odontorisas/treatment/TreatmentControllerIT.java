@@ -355,13 +355,43 @@ class TreatmentControllerIT extends TreatmentHttpTestBase {
     }
 
     @Test
-    void a_note_with_linked_treatments_cannot_be_discarded() throws Exception {
+    void a_note_with_linked_treatments_cannot_be_discarded_even_if_annulled() throws Exception {
+        // clinical-history, "Rechazar el descarte de una nota con tratamientos enlazados" (delta de add-treatments).
         long noteId = note(clinicA, clinicA.patientId());
-        registered(clinicA, body(filling, today(), GENERAL, "\"consultationNoteId\":" + noteId));
+        long linked = registered(clinicA, body(filling, today(), GENERAL, "\"consultationNoteId\":" + noteId));
+        annul(clinicA.bearer(), clinicA.patientId(), linked, "pieza equivocada").andExpect(status().isCreated());
 
         mockMvc.perform(delete("/patients/" + clinicA.patientId() + "/consultation-notes/" + noteId)
                 .header("Authorization", clinicA.bearer()))
-            .andExpect(status().isConflict());
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.type").value("/errors/consultation-note-not-empty"));
+        mockMvc.perform(get(treatments(clinicA, clinicA.patientId()) + "/" + linked).header("Authorization", clinicA.bearer()))
+            .andExpect(jsonPath("$.consultationNoteId").value(noteId));
+    }
+
+    @Test
+    void deactivating_and_reactivating_a_procedure_does_not_change_registered_treatments() throws Exception {
+        // treatments, "Desactivar y reactivar": los tratamientos ya registrados no cambian.
+        long id = registered(clinicA, body(filling, today(), TOOTH_16_MO, ""));
+        String url = treatments(clinicA, clinicA.patientId()) + "/" + id;
+
+        mockMvc.perform(post("/procedures/" + filling + "/deactivate").header("Authorization", clinicA.bearer()))
+            .andExpect(status().isOk());
+        mockMvc.perform(get(url).header("Authorization", clinicA.bearer()))
+            .andExpect(jsonPath("$.status").value("REGISTRADO"))
+            .andExpect(jsonPath("$.procedureName").value("Obturación simple"))
+            .andExpect(jsonPath("$.procedureCode").value("D2140"))
+            .andExpect(jsonPath("$.price").value(80.00))
+            .andExpect(jsonPath("$.teeth[0]").value(16));
+        mockMvc.perform(get(treatments(clinicA, clinicA.patientId())).header("Authorization", clinicA.bearer()))
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.totalRegistered").value(80.00));
+
+        mockMvc.perform(post("/procedures/" + filling + "/reactivate").header("Authorization", clinicA.bearer()))
+            .andExpect(status().isOk());
+        mockMvc.perform(get(url).header("Authorization", clinicA.bearer()))
+            .andExpect(jsonPath("$.procedureName").value("Obturación simple"))
+            .andExpect(jsonPath("$.price").value(80.00));
     }
 
     // --- Anular ---

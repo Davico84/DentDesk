@@ -42,8 +42,9 @@ expuesto desde `add-clinical-history` (`ADR-0011`).
   motivo y el listado por paciente.
 
 ### Modified Capabilities
-<!-- Ninguna. El gate lee `enabledForTreatment` y la capacidad clínica tal como ya existen; la lista de
-     tratamientos de una nota es una consulta de treatments, no un cambio en clinical-history. -->
+- `clinical-history`: una nota abierta con tratamientos enlazados deja de estar vacía y no se descarta (surgió al
+  implementar: la FK del tratamiento a la nota no admite borrarla, design.md D3). El gate lee `enabledForTreatment` y
+  la capacidad clínica tal como ya existen.
 
 ## Non-goals
 
