@@ -221,8 +221,8 @@ El volcado descifrado tiene historias clínicas en claro: se borra al terminar y
 
 ```powershell
 # La imagen local no puede ser una menor anterior a la de Neon (pg_attver: "unrecognized parameter").
-docker pull postgres:16
-docker run -d --name restore-db -e POSTGRES_PASSWORD=restore -p 5433:5432 postgres:16
+docker pull postgres:16@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8
+docker run -d --name restore-db -e POSTGRES_PASSWORD=restore -p 5433:5432 postgres:16@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8
 # Solo copias entre V32 y V33 (traen políticas `TO odontorisas_admin`; sin el rol, pg_restore aborta).
 docker exec restore-db psql -U postgres -c "CREATE ROLE odontorisas_admin NOLOGIN"
 # pg_restore dentro del mismo contenedor: no depende de la red de Docker (igual en Windows y Linux).
