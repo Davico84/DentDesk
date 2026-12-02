@@ -33,10 +33,10 @@
 
 ## 5. Cierre
 
-- [ ] 5.1 `pnpm validate` y `mvn verify` en verde (CI); `openspec validate add-treatment-plans --strict`
-- [ ] 5.2 Prueba manual con datos falsos en local: crear plan, ítems, presentar, aceptar, realizar ítems, anular un tratamiento y ver el ítem pendiente otra vez, finalizar; abandonar y copiar a uno nuevo; sin Historia sellada y sin capacidad
+- [x] 5.1 `pnpm validate` y `mvn verify` en verde (CI); `openspec validate add-treatment-plans --strict`. Hecho: CI de #168 en verde (backend-verify, frontend-test, lint, e2e, codegen-drift, openspec-validate)
+- [x] 5.2 Prueba manual con datos falsos en local: crear plan, ítems, presentar, aceptar, realizar ítems, anular un tratamiento y ver el ítem pendiente otra vez, finalizar; abandonar y copiar a uno nuevo; sin Historia sellada y sin capacidad. Hecho por el user el 2026-12-02: todo anduvo; de esa prueba salió #169 (copiar un abandonado toma solo lo pendiente)
 - [x] 5.3 `docs/domain.md`: modelo de `treatment-plans` (plan, bloques, ítems, ciclo, avance derivado) y `treatment.plan_item_id`
-- [ ] 5.4 `docs/vision.md`: al marcar `treatment-plans` como construida, anotar que las adendas van en `update-treatment-plans` y que la firma del paciente va con el consentimiento
+- [x] 5.4 `docs/vision.md`: al marcar `treatment-plans` como construida, anotar que las adendas van en `update-treatment-plans` y que la firma del paciente va con el consentimiento
 
 ## Workflow follow-up
 
