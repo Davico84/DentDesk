@@ -4,6 +4,7 @@ import com.odontorisas.infra.config.TraceIdFilter;
 import com.odontorisas.service.BusinessException;
 import com.odontorisas.service.appointment.DentistNotSchedulableException;
 import com.odontorisas.service.appointment.InvalidAppointmentScheduleException;
+import com.odontorisas.common.FieldValidationException;
 import com.odontorisas.service.treatment.InvalidTreatmentException;
 import com.odontorisas.service.clinicalhistory.ChecklistIncompleteException;
 import com.odontorisas.service.consultationnote.ConsultationNoteChecklistIncompleteException;
@@ -49,7 +50,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /** Cualquier excepción de negocio → su status + type/errorType uniforme. */
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusiness(BusinessException ex) {
-        return ProblemDetails.of(ex.getStatus(), ex.getErrorType(), ex.getMessage());
+        ProblemDetail problem = ProblemDetails.of(ex.getStatus(), ex.getErrorType(), ex.getMessage());
+        ex.getProperties().forEach(problem::setProperty);
+        return problem;
     }
 
     /**
@@ -100,6 +103,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * Ubicación, fecha, procedimiento o nota inválidos al registrar un tratamiento (400), con la misma forma que
      * {@link #handleMethodArgumentNotValid}: la extensión {@code errors} con el campo (add-treatments design.md D7).
      */
+    /** Un dato con su campo validado en el servicio (ubicación, motivo…; add-treatment-plans D5): mismo 400. */
+    @ExceptionHandler(FieldValidationException.class)
+    public ProblemDetail handleFieldValidation(FieldValidationException ex) {
+        ProblemDetail problem = ProblemDetails.of(HttpStatus.BAD_REQUEST, "validation-error", "Uno o más campos son inválidos.");
+        problem.setTitle("Validation failed");
+        problem.setProperty("errors", List.of(Map.of("field", ex.getField(), "message", ex.getMessage())));
+        return problem;
+    }
+
     @ExceptionHandler(InvalidTreatmentException.class)
     public ProblemDetail handleInvalidTreatment(InvalidTreatmentException ex) {
         ProblemDetail problem = ProblemDetails.of(HttpStatus.BAD_REQUEST, "validation-error", "Uno o más campos son inválidos.");

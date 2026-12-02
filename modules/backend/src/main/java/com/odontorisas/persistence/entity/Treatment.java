@@ -91,6 +91,10 @@ public class Treatment {
     @Column(name = "consultation_note_id", updatable = false)
     private Long consultationNoteId;
 
+    /** El ítem del plan que este tratamiento realiza, si lo hay (add-treatment-plans design.md D4). */
+    @Column(name = "plan_item_id", updatable = false)
+    private Long planItemId;
+
     @Column(name = "signed_by_user_id", nullable = false, updatable = false)
     private Long signedByUserId;
 

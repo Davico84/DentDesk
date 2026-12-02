@@ -26,19 +26,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * (su {@code ADMIN} recibe un token) y con un paciente activo; el {@code ADMIN} queda con capacidad clínica salvo que
  * se pida lo contrario.
  */
-abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
+public abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
 
     @Autowired
-    MockMvc mockMvc;
+    protected MockMvc mockMvc;
 
     @Autowired
-    TokenService tokenService;
+    protected TokenService tokenService;
 
-    record Clinic(String bearer, long orgId, long adminId, long patientId) {}
+    public record Clinic(String bearer, long orgId, long adminId, long patientId) {}
 
-    record Member(String bearer, long userId) {}
+    public record Member(String bearer, long userId) {}
 
-    Clinic clinic(String name, boolean adminCanSign) throws Exception {
+    protected Clinic clinic(String name, boolean adminCanSign) throws Exception {
         String email = "tr-" + UUID.randomUUID() + "@clinica.test";
         MvcResult result = mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content(invitedAdminRegisterBody(name, email, "password123", "Dra. Admin")))
@@ -59,7 +59,7 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
     }
 
     /** Un {@code MEMBER} activo de la clínica, con o sin capacidad clínica. */
-    Member member(Clinic clinic, boolean canSign) throws SQLException {
+    protected Member member(Clinic clinic, boolean canSign) throws SQLException {
         String email = "tr-m-" + UUID.randomUUID() + "@clinica.test";
         long userId;
         try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
@@ -74,7 +74,7 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
         return new Member("Bearer " + tokenService.issueAccessToken(userId, email, clinic.orgId(), Role.MEMBER), userId);
     }
 
-    long procedure(Clinic clinic, String name, String code, String price, boolean active) throws SQLException {
+    protected long procedure(Clinic clinic, String name, String code, String price, boolean active) throws SQLException {
         try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
             return id(s, "INSERT INTO treatment_procedure (organization_id, name, code, price, active, created_by, "
                 + "updated_by) VALUES (" + clinic.orgId() + ", '" + name + "', " + (code == null ? "NULL" : "'" + code + "'")
@@ -82,7 +82,7 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
         }
     }
 
-    long patient(Clinic clinic, String status) throws SQLException {
+    protected long patient(Clinic clinic, String status) throws SQLException {
         try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
             return id(s, "INSERT INTO patients (organization_id, full_name, birth_date, status, created_by, updated_by) "
                 + "VALUES (" + clinic.orgId() + ", 'Otro paciente', '1990-01-01', '" + status + "', " + clinic.adminId()
@@ -91,7 +91,7 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
     }
 
     /** Historia Clínica del paciente; sellada ({@code COMPLETED}, con la foto del firmante que exige V30) o en borrador. */
-    void history(Clinic clinic, long patientId, boolean sealed) throws SQLException {
+    protected void history(Clinic clinic, long patientId, boolean sealed) throws SQLException {
         try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
             s.execute("INSERT INTO historia_clinica (organization_id, patient_id, created_by, updated_by) VALUES ("
                 + clinic.orgId() + ", " + patientId + ", " + clinic.adminId() + ", " + clinic.adminId() + ")");
@@ -104,7 +104,7 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
     }
 
     /** Nota de consulta abierta del paciente. */
-    long note(Clinic clinic, long patientId) throws SQLException {
+    protected long note(Clinic clinic, long patientId) throws SQLException {
         try (Connection owner = ownerConnection(); Statement s = owner.createStatement()) {
             return id(s, "INSERT INTO consultation_note (organization_id, patient_id, attended_at, created_by, updated_by) "
                 + "VALUES (" + clinic.orgId() + ", " + patientId + ", now(), " + clinic.adminId() + ", "
@@ -112,14 +112,14 @@ abstract class TreatmentHttpTestBase extends AbstractIntegrationTest {
         }
     }
 
-    static long id(Statement s, String sql) throws SQLException {
+    protected static long id(Statement s, String sql) throws SQLException {
         try (ResultSet rs = s.executeQuery(sql)) {
             rs.next();
             return rs.getLong(1);
         }
     }
 
-    static long idOf(MvcResult result) throws Exception {
+    protected static long idOf(MvcResult result) throws Exception {
         return ((Number) JsonPath.read(result.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.id"))
             .longValue();
     }

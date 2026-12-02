@@ -2,7 +2,7 @@ package com.odontorisas.presentation.dto;
 
 import com.odontorisas.common.ToothSurface;
 import com.odontorisas.common.TreatmentLocationKind;
-import com.odontorisas.service.treatment.TreatmentLocation;
+import com.odontorisas.common.TreatmentLocation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

@@ -143,9 +143,13 @@ CREATE INDEX idx_treatment_plan_item_organization ON treatment_plan_item (organi
 CREATE INDEX idx_treatment_plan_item_block ON treatment_plan_item (block_id, position);
 
 -- El tratamiento que realiza un ítem (design.md D4). Se escribe al insertar: no rompe el solo-inserción de V34.
+-- NOT VALID, como V30: validar la FK recorrería las filas existentes de treatment, y con FORCE ROW LEVEL SECURITY eso
+-- corre bajo la política también para el dueño no superusuario de Neon, que en la migración no tiene
+-- app.organization_id (la trampa del deploy #89). No se pierde nada: la columna recién creada es NULL en toda fila
+-- existente, así que la FK ya se cumple, y PostgreSQL la exige en todo INSERT nuevo.
 ALTER TABLE treatment ADD COLUMN plan_item_id BIGINT;
 ALTER TABLE treatment ADD CONSTRAINT fk_treatment_plan_item FOREIGN KEY (organization_id, plan_item_id)
-    REFERENCES treatment_plan_item (organization_id, id);
+    REFERENCES treatment_plan_item (organization_id, id) NOT VALID;
 CREATE INDEX idx_treatment_plan_item ON treatment (plan_item_id) WHERE plan_item_id IS NOT NULL;
 
 ALTER TABLE treatment_plan ENABLE ROW LEVEL SECURITY;
