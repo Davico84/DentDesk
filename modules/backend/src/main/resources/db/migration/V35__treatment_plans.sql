@@ -221,6 +221,13 @@ BEGIN
         RAISE EXCEPTION 'Transición no admitida del presupuesto %: % → %', OLD.id, OLD.status, NEW.status
             USING ERRCODE = '55000';
     END IF;
+    -- Un presupuesto que sigue en borrador o se anula sin haberse presentado no trae datos de presentación: solo
+    -- BORRADOR → PRESENTADO los fija (la matriz de design.md D2).
+    IF OLD.status = 'BORRADOR' AND NEW.status IN ('BORRADOR', 'ANULADO')
+            AND (NEW.presented_at IS NOT NULL OR NEW.presented_by IS NOT NULL) THEN
+        RAISE EXCEPTION 'El presupuesto % no se presentó: no lleva fecha ni autor de presentación', OLD.id
+            USING ERRCODE = '55000';
+    END IF;
     RETURN NEW;
 END;
 $$;

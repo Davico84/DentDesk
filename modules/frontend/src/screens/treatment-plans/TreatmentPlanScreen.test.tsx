@@ -204,7 +204,8 @@ describe("TreatmentPlanScreen", () => {
   it("en curso muestra el avance y realiza un ítem pendiente enviando planItemId", async () => {
     plans = {
       ...plans,
-      current: plan("ACEPTADO", [{ ...ITEM_16, progress: "REALIZADO", treatmentId: 5 }, { ...ITEM_GENERAL, progress: "PENDIENTE" }]),
+      // Precio del presupuesto (45) distinto del tarifario (50): debe prevalecer el del ítem.
+      current: plan("ACEPTADO", [{ ...ITEM_16, progress: "REALIZADO", treatmentId: 5 }, { ...ITEM_GENERAL, price: 45, progress: "PENDIENTE" }]),
     };
     const user = userEvent.setup();
     renderScreen();
@@ -218,10 +219,13 @@ describe("TreatmentPlanScreen", () => {
     await user.click(screen.getByRole("button", { name: "Realizar" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Profilaxis")).toBeInTheDocument();
-    expect(within(dialog).getByLabelText(/Importe/)).toHaveValue("50.00");
+    // El procedimiento queda fijo: no hay selector que lo cambie.
+    expect(within(dialog).queryByLabelText(/Procedimiento/)).not.toBeInTheDocument();
+    // Aun con el tarifario cargado, el importe sigue siendo el del presupuesto.
+    await waitFor(() => expect(within(dialog).getByLabelText(/Importe/)).toHaveValue("45.00"));
     await user.click(within(dialog).getByRole("button", { name: "Registrar" }));
     await waitFor(() =>
-      expect(lastCall("/treatments")?.body).toMatchObject({ procedureId: 2, planItemId: 12, price: 50 }),
+      expect(lastCall("/treatments")?.body).toMatchObject({ procedureId: 2, planItemId: 12, price: 45 }),
     );
   });
 

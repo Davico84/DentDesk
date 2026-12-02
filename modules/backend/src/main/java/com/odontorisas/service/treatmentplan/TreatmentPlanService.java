@@ -74,6 +74,7 @@ public class TreatmentPlanService {
     private final PatientRepository patientRepository;
     private final ClinicalHistoryService clinicalHistoryService;
     private final ClinicalCapacityService capacityService;
+    private final LivePlanLookup livePlanLookup;
     private final Clock clock;
 
     public TreatmentPlanService(TreatmentPlanRepository planRepository, TreatmentPlanBlockRepository blockRepository,
@@ -81,7 +82,7 @@ public class TreatmentPlanService {
                                 TreatmentProcedureRepository procedureRepository,
                                 TreatmentRepository treatmentRepository, TreatmentAnnulmentRepository annulmentRepository,
                                 PatientRepository patientRepository, ClinicalHistoryService clinicalHistoryService,
-                                ClinicalCapacityService capacityService, Clock clock) {
+                                ClinicalCapacityService capacityService, LivePlanLookup livePlanLookup, Clock clock) {
         this.planRepository = planRepository;
         this.blockRepository = blockRepository;
         this.itemRepository = itemRepository;
@@ -91,6 +92,7 @@ public class TreatmentPlanService {
         this.patientRepository = patientRepository;
         this.clinicalHistoryService = clinicalHistoryService;
         this.capacityService = capacityService;
+        this.livePlanLookup = livePlanLookup;
         this.clock = clock;
     }
 
@@ -163,7 +165,7 @@ public class TreatmentPlanService {
         } catch (DataIntegrityViolationException e) {
             // Dos creaciones simultáneas: el índice único parcial deja pasar una (D1).
             if (isUniqueViolationOf(e, LIVE_INDEX)) {
-                throw new PlanAlreadyLiveException(null);
+                throw new PlanAlreadyLiveException(livePlanLookup.livePlanId(patientId));
             }
             throw e;
         }

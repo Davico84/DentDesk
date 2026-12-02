@@ -344,6 +344,17 @@ class TreatmentPlanDatabaseIT extends AbstractTenantAwareIntegrationTest {
             + presentedBlock);
     }
 
+    @Test
+    void a_draft_annulled_without_presenting_carries_no_presentation_data() throws SQLException {
+        long plan = owner(newPlan(orgA, patientA));
+        long block = block1(plan);
+
+        ownerRejects("55000", close(plan, "ANULADO", "NULL"),
+            "UPDATE treatment_plan_block SET status = 'ANULADO', presented_at = now(), presented_by = " + user
+                + " WHERE id = " + block);
+        tx(close(plan, "ANULADO", "NULL"), "UPDATE treatment_plan_block SET status = 'ANULADO' WHERE id = " + block);
+    }
+
     // ---- 1.5 ítems ----
 
     @Test

@@ -118,7 +118,17 @@ class TreatmentPlanConcurrencyIT extends AbstractConsultationNoteIT {
 
         assertThat(outcomes).filteredOn(e -> e == null).hasSize(1);
         assertThat(outcomes).filteredOn(e -> e != null).singleElement().isInstanceOf(PlanAlreadyLiveException.class);
-        assertThat(planRepository.count()).isEqualTo(1);
+        long winner;
+        try (Connection owner = ownerConnection(); Statement s = owner.createStatement();
+             ResultSet rs = s.executeQuery("SELECT id FROM treatment_plan WHERE patient_id = " + patient)) {
+            assertThat(rs.next()).isTrue();
+            winner = rs.getLong(1);
+            assertThat(rs.next()).as("un solo plan").isFalse();
+        }
+        // Aun perdiendo la carrera, el 409 identifica el plan vivo (design.md D1).
+        PlanAlreadyLiveException loser = (PlanAlreadyLiveException) outcomes.stream().filter(e -> e != null)
+            .findFirst().orElseThrow();
+        assertThat(loser.getProperties()).containsEntry("currentPlanId", winner);
     }
 
     @Test
