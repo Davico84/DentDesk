@@ -57,6 +57,8 @@ export function TreatmentPlanCard({
   const [confirm, setConfirm] = useState<"accept" | "finalize" | null>(null);
   const [closing, setClosing] = useState<"annul" | "abandon" | null>(null);
   const pending = items.filter((i) => i.progress === "PENDIENTE").length;
+  // Copiar solo si hay algo que rehacer: todo el anulado, o lo pendiente del abandonado (design.md D6).
+  const copyable = plan.status === "ABANDONADO" ? pending : items.length;
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs" aria-label="Plan de tratamiento">
@@ -99,7 +101,7 @@ export function TreatmentPlanCard({
               Abandonar
             </Button>
           ) : null}
-          {actions.copy && canCopy ? (
+          {actions.copy && canCopy && copyable > 0 ? (
             <Button variant="outline" onClick={() => copy.mutate(plan.id)} disabled={copy.isPending}>
               Copiar a un plan nuevo
             </Button>

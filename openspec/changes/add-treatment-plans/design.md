@@ -128,7 +128,9 @@ de `treatments` con valores precargados y `planItemId`. `treatments` no importa 
 ### D6 — Copiar a un plan nuevo
 
 `POST /treatment-plans` acepta `copyFromPlanId` (de un plan `ANULADO` o `ABANDONADO` del mismo paciente): el nuevo plan
-nace en `BORRADOR` con copias de los ítems (procedimiento, ubicación y **precio del ítem original**, no del tarifario);
+nace en `BORRADOR` con copias de los ítems —de un anulado, todos; de uno abandonado, **solo los pendientes**, porque lo
+realizado no se vuelve a presupuestar— (procedimiento, ubicación y **precio del ítem original**, no del tarifario). Sin
+nada que copiar se rechaza (`400`) y la interfaz no ofrece el botón;
 copiar un ítem cuyo procedimiento ya está desactivado se permite, y el aviso aparece en el editor. Guarda
 `copied_from_plan_id`.
 
