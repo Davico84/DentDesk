@@ -27,6 +27,8 @@ export interface TreatmentResponse {
   surfaces: TreatmentResponseSurfacesItem[];
   observation?: string;
   consultationNoteId?: number;
+  /** Ítem del plan que este tratamiento realiza, si lo hay. */
+  planItemId?: number;
   signedByUserId: number;
   signer: SignerResponse;
   registeredAt: string;

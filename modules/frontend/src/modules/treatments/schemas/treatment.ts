@@ -38,7 +38,21 @@ export const registerTreatmentSchema = z
       .refine((value) => value === "" || AMOUNT.test(value), "El importe debe ser no negativo con hasta dos decimales"),
     observation: z.string().max(1000, "La observación admite hasta 1000 caracteres"),
   })
-  .superRefine((values, ctx) => {
+  .superRefine((values, ctx) => refineLocation(values, ctx));
+
+/** Campos de ubicación de un formulario (registro de tratamiento o ítem de un plan). */
+export interface LocationFormValues {
+  kind: LocationKind;
+  teeth: string;
+  surfaces: string[];
+}
+
+/**
+ * Reglas de ubicación, en paridad con `TreatmentLocation` del servidor: `GENERAL` sin piezas; `TOOTH` con una pieza FDI
+ * válida y superficies que le apliquen; `TOOTH_RANGE` con dos o más piezas válidas y distintas. La usan el registro de
+ * tratamientos y los ítems del plan (add-treatment-plans).
+ */
+export function refineLocation(values: LocationFormValues, ctx: z.RefinementCtx) {
     const teeth = parseTeeth(values.teeth);
     if (values.kind === "GENERAL") return;
     const invalid = teeth.find((tooth) => !Number.isInteger(tooth) || !isFdiValid(tooth));
@@ -63,7 +77,7 @@ export const registerTreatmentSchema = z
     } else if (new Set(teeth).size !== teeth.length) {
       ctx.addIssue({ code: "custom", path: ["teeth"], message: "Hay una pieza repetida en el rango" });
     }
-  });
+}
 
 export type RegisterTreatmentValues = z.infer<typeof registerTreatmentSchema>;
 

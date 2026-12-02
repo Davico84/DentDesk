@@ -176,3 +176,7 @@ copiar un ítem cuyo procedimiento ya está desactivado se permite, y el aviso a
   ADD COLUMN plan_item_id` con su FK compuesta y el trigger de D4.
   Agregar una columna nullable a `treatment` no dispara el trigger de solo inserción (es DDL, no `UPDATE`).
 - Sin datos que migrar. Corre con el dueño no superusuario en Neon: solo crea objetos.
+- La FK `treatment.plan_item_id` se agrega `NOT VALID` (como V30): validarla recorrería `treatment`, y con `FORCE ROW
+  LEVEL SECURITY` eso corre bajo la política también para el dueño de Neon, sin `app.organization_id` (lo detectó
+  `MigrationsAsNonSuperuserOwnerIT` en el apply). La columna nueva es `NULL` en toda fila existente, así que la FK ya
+  se cumple; PostgreSQL la exige en todo `INSERT` nuevo.

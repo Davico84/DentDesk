@@ -1,7 +1,7 @@
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type { FieldErrors, FieldValues, Path, UseFormRegister } from "react-hook-form";
 import { FormField, SelectField } from "@/modules/core/ui/form-field";
 import { applicableSurfaces, isFdiValid } from "@/modules/core/utils/fdiTeeth";
-import { LOCATION_KINDS, parseTeeth, type LocationKind, type RegisterTreatmentValues } from "../schemas/treatment";
+import { LOCATION_KINDS, parseTeeth, type LocationFormValues, type LocationKind } from "../schemas/treatment";
 import { LOCATION_KIND_LABEL, SURFACE_NAME } from "../utils/treatmentDisplay";
 
 const KIND_OPTIONS = LOCATION_KINDS.map((kind) => ({ value: kind, label: LOCATION_KIND_LABEL[kind] }));
@@ -11,17 +11,18 @@ const KIND_OPTIONS = LOCATION_KINDS.map((kind) => ({ value: kind, label: LOCATIO
  * ofrece las superficies de la pieza escrita: una superficie que no aplica no se puede elegir. Las reglas viven en el
  * schema; aquí solo se pintan los campos.
  */
-export function TreatmentLocationFields({
+export function TreatmentLocationFields<T extends FieldValues & LocationFormValues>({
   register,
   errors,
   kind,
   teeth,
 }: {
-  register: UseFormRegister<RegisterTreatmentValues>;
-  errors: FieldErrors<RegisterTreatmentValues>;
+  register: UseFormRegister<T>;
+  errors: FieldErrors<LocationFormValues>;
   kind: LocationKind;
   teeth: string;
 }) {
+  const field = (name: keyof LocationFormValues) => name as Path<T>;
   const [tooth] = parseTeeth(teeth);
   const surfaces = kind === "TOOTH" && tooth !== undefined && isFdiValid(tooth) ? applicableSurfaces(tooth) : [];
 
@@ -29,7 +30,7 @@ export function TreatmentLocationFields({
     <div className="flex flex-col gap-4">
       <SelectField
         label="Ubicación"
-        name="kind"
+        name={field("kind")}
         register={register}
         error={errors.kind}
         options={KIND_OPTIONS}
@@ -39,7 +40,7 @@ export function TreatmentLocationFields({
       {kind === "TOOTH" ? (
         <FormField
           label="Pieza (FDI)"
-          name="teeth"
+          name={field("teeth")}
           inputMode="numeric"
           placeholder="16"
           register={register}
@@ -50,7 +51,7 @@ export function TreatmentLocationFields({
       {kind === "TOOTH_RANGE" ? (
         <FormField
           label="Piezas del rango (FDI)"
-          name="teeth"
+          name={field("teeth")}
           placeholder="14, 15, 16"
           hint="En orden, separadas por coma."
           register={register}
@@ -64,7 +65,7 @@ export function TreatmentLocationFields({
           <div className="flex flex-wrap gap-3">
             {surfaces.map((surface) => (
               <label key={surface} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" value={surface} className="size-4 accent-primary" {...register("surfaces")} />
+                <input type="checkbox" value={surface} className="size-4 accent-primary" {...register(field("surfaces"))} />
                 {SURFACE_NAME[surface]}
               </label>
             ))}

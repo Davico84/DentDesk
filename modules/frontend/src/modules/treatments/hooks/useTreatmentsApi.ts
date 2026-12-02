@@ -18,6 +18,10 @@ export const PROCEDURE_KEYS = {
   list: (q: string, activeOnly: boolean) => [...PROCEDURE_KEYS.all, "list", q, activeOnly] as const,
 };
 
+/**
+ * Raíz `["treatments"]`: los planes (`treatment-plans`) cuelgan de ella, así registrar o anular un tratamiento refresca
+ * también el avance del plan sin que este módulo dependa de `treatment-plans`.
+ */
 export const TREATMENT_KEYS = {
   all: ["treatments"] as const,
   patient: (patientId: number, noteId?: number) => [...TREATMENT_KEYS.all, patientId, noteId ?? null] as const,

@@ -24,4 +24,6 @@ export interface RegisterTreatmentRequest {
   observation?: string;
   /** Nota de consulta del mismo paciente a la que se enlaza, si la hay. */
   consultationNoteId?: number;
+  /** Ítem pendiente de un plan aceptado del paciente que este tratamiento realiza, si lo hay. Debe tener el mismo procedimiento. */
+  planItemId?: number;
 }

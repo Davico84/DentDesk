@@ -1,8 +1,8 @@
 package com.odontorisas.treatment;
 
 import com.odontorisas.common.ToothSurface;
-import com.odontorisas.service.treatment.InvalidTreatmentException;
-import com.odontorisas.service.treatment.TreatmentLocation;
+import com.odontorisas.common.InvalidLocationException;
+import com.odontorisas.common.TreatmentLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -26,8 +26,8 @@ class TreatmentLocationTest {
 
     private static void assertRejected(TreatmentLocation location, String field) {
         assertThatThrownBy(location::validated)
-            .isInstanceOf(InvalidTreatmentException.class)
-            .satisfies(e -> assertThat(((InvalidTreatmentException) e).getField()).isEqualTo(field));
+            .isInstanceOf(InvalidLocationException.class)
+            .satisfies(e -> assertThat(((InvalidLocationException) e).getField()).isEqualTo(field));
     }
 
     @Test

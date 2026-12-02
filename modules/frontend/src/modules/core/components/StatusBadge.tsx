@@ -1,8 +1,12 @@
-/** Tono de la píldora: verde de éxito para lo vigente, apagado para lo que está fuera de uso. */
-export type StatusTone = "success" | "muted";
+/**
+ * Tono de la píldora: verde de éxito para lo vigente o hecho, ámbar de aviso para lo que espera algo (presentado,
+ * pendiente), apagado para lo que está fuera de uso.
+ */
+export type StatusTone = "success" | "warning" | "muted";
 
 const TONE = {
   success: { pill: "bg-success/10 text-success", dot: "bg-success" },
+  warning: { pill: "bg-warning/10 text-warning", dot: "bg-warning" },
   muted: { pill: "bg-muted text-muted-foreground", dot: "bg-muted-foreground/60" },
 } as const;
 
