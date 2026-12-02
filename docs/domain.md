@@ -289,6 +289,10 @@ Lo que el odontólogo **hizo** y cuánto cuesta (`add-treatments`). Solo lo **re
 > - Adultos: **permanente** (11–48).
 > Los hallazgos de `dental-chart` son por pieza FDI y el odontograma dibuja siempre ambas denticiones, así que la dentición mixta se soporta de forma natural (con un aviso no bloqueante si la pieza no corresponde a la edad). Se puede exponer un `dentitionStage` (`TEMPORARY`/`MIXED`/`PERMANENT`) derivado de la edad y ajustable manualmente.
 
+### `treatment-plans` → **TreatmentPlan + TreatmentPlanBlock + TreatmentPlanItem** (la INTENCIÓN y el presupuesto)
+
+> 🚧 **En progreso** — change `add-treatment-plans` ([design](../openspec/changes/add-treatment-plans/design.md)). Un solo plan vivo por paciente; el presupuesto es un **bloque** (el original; las adendas serán bloques nuevos) con ítems (procedimiento, ubicación, precio copiado y ajustable); ciclo `BORRADOR` → `PRESENTADO` → `ACEPTADO` → `FINALIZADO` / `ANULADO` / `ABANDONADO`; el ítem se realiza con un `Treatment` que apunta a él (`plan_item_id`) y su estado se deriva. El modelo final entra aquí al archivar.
+
 ### `images` → **Image**
 Imagen clínica (radiografía/foto) almacenada en S3.
 - `patient` (FK), `treatment` (FK, opcional), `s3Key`, `type` (xray/foto), `uploadedAt`
