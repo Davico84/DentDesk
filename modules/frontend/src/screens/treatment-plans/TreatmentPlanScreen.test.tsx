@@ -258,8 +258,26 @@ describe("TreatmentPlanScreen", () => {
     await waitFor(() => expect(lastCall("/finalize")).toBeDefined());
   });
 
+  it("no ofrece copiar un plan sin nada que rehacer", async () => {
+    plans = {
+      ...plans,
+      history: [
+        plan("ANULADO", []),
+        plan("ABANDONADO", [{ ...ITEM_16, progress: "REALIZADO" }], { id: 8, closeReason: "se mudó" }),
+      ],
+    };
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByText(/Historial \(2\)/));
+    expect(screen.queryByRole("button", { name: "Copiar a un plan nuevo" })).not.toBeInTheDocument();
+  });
+
   it("un plan abandonado del historial se copia a uno nuevo", async () => {
-    plans = { ...plans, history: [plan("ABANDONADO", [ITEM_16], { closeReason: "no volvió" })] };
+    plans = {
+      ...plans,
+      history: [plan("ABANDONADO", [{ ...ITEM_16, progress: "PENDIENTE" }], { closeReason: "no volvió" })],
+    };
     const user = userEvent.setup();
     renderScreen();
 

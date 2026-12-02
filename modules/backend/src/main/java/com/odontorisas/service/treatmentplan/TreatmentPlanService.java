@@ -187,7 +187,11 @@ public class TreatmentPlanService {
         return toViews(List.of(plan)).get(0);
     }
 
-    /** Ítems de un plan cerrado del mismo paciente (anulado o abandonado), para rehacerlo (D6). */
+    /**
+     * Ítems de un plan cerrado del mismo paciente para rehacerlo (D6): de un anulado, todos (nunca se realizó nada); de
+     * uno abandonado, solo los pendientes (lo realizado no se vuelve a presupuestar). Sin nada que copiar, se rechaza:
+     * un borrador vacío es "crear plan".
+     */
     private List<TreatmentPlanItem> itemsToCopy(Long patientId, Long copyFromPlanId) {
         TreatmentPlan source = planRepository.findById(copyFromPlanId)
             .filter(p -> p.getPatientId().equals(patientId))
@@ -196,7 +200,18 @@ public class TreatmentPlanService {
                 "Solo se copia un plan anulado o abandonado de este paciente."));
         List<Long> blockIds = blockRepository.findByPlanIdInOrderByNumberAsc(List.of(source.getId())).stream()
             .map(TreatmentPlanBlock::getId).toList();
-        return itemRepository.findByBlockIdInOrderByPositionAscIdAsc(blockIds);
+        List<TreatmentPlanItem> items = itemRepository.findByBlockIdInOrderByPositionAscIdAsc(blockIds);
+        if (source.getStatus() == TreatmentPlanStatus.ABANDONADO) {
+            Map<Long, Long> realized = realizedItems(items.stream().map(TreatmentPlanItem::getId).toList());
+            items = items.stream().filter(i -> !realized.containsKey(i.getId())).toList();
+        }
+        if (items.isEmpty()) {
+            throw new FieldValidationException("copyFromPlanId",
+                source.getStatus() == TreatmentPlanStatus.ABANDONADO
+                    ? "El plan abandonado no tiene ítems pendientes para copiar."
+                    : "El plan no tiene ítems para copiar.");
+        }
+        return items;
     }
 
     // ---- ítems del presupuesto en borrador ----

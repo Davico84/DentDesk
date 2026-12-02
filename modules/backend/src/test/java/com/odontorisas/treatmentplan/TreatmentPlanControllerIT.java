@@ -319,6 +319,35 @@ class TreatmentPlanControllerIT extends TreatmentHttpTestBase {
             .andExpect(jsonPath("$.history[0].blocks[0].items.length()").value(1));
     }
 
+    @Test
+    void copying_an_abandoned_plan_takes_only_its_pending_items() throws Exception {
+        long[] plan = acceptedPlan();
+        realize(clinicA.bearer(), clinicA.patientId(), filling, plan[1], TOOTH_16_MO, null).andExpect(status().isCreated());
+        action(clinicA, plan[0], "abandon", "{\"reason\":\"no volvió\"}").andExpect(status().isOk());
+
+        createPlan(clinicA.bearer(), clinicA.patientId(), "{\"copyFromPlanId\":" + plan[0] + "}")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.blocks[0].items.length()").value(1))
+            .andExpect(jsonPath("$.blocks[0].items[0].procedureName").value("Profilaxis"));
+    }
+
+    @Test
+    void a_plan_with_nothing_to_copy_is_rejected() throws Exception {
+        long empty = newPlan(clinicA);
+        action(clinicA, empty, "annul", null).andExpect(status().isOk());
+        createPlan(clinicA.bearer(), clinicA.patientId(), "{\"copyFromPlanId\":" + empty + "}")
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[0].field").value("copyFromPlanId"));
+
+        long[] done = acceptedPlan();
+        realize(clinicA.bearer(), clinicA.patientId(), filling, done[1], TOOTH_16_MO, null);
+        realize(clinicA.bearer(), clinicA.patientId(), prophylaxis, done[2], GENERAL, null);
+        action(clinicA, done[0], "abandon", "{\"reason\":\"se mudó\"}").andExpect(status().isOk());
+        createPlan(clinicA.bearer(), clinicA.patientId(), "{\"copyFromPlanId\":" + done[0] + "}")
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors[0].message").value("El plan abandonado no tiene ítems pendientes para copiar."));
+    }
+
     // --- Avance ---
 
     @Test
