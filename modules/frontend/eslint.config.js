@@ -26,6 +26,7 @@ export const ALLOWED = {
   home: ["patients"],
   patients: [],
   staff: [],
+  "treatment-plans": ["patients", "staff", "treatments"],
   treatments: ["patients", "staff"],
 };
 
