@@ -25,6 +25,7 @@ public record TreatmentResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ToothSurface> surfaces,
     String observation,
     Long consultationNoteId,
+    @Schema(description = "Ítem del plan que este tratamiento realiza, si lo hay.") Long planItemId,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long signedByUserId,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) SignerResponse signer,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant registeredAt,
@@ -34,7 +35,7 @@ public record TreatmentResponse(
     public static TreatmentResponse from(TreatmentView v) {
         return new TreatmentResponse(v.id(), v.patientId(), v.procedureId(), v.procedureName(), v.procedureCode(),
             v.price(), v.performedOn(), v.locationKind(), v.teeth(), v.surfaces(), v.observation(),
-            v.consultationNoteId(), v.signedByUserId(), SignerResponse.from(v.signer()), v.registeredAt(),
+            v.consultationNoteId(), v.planItemId(), v.signedByUserId(), SignerResponse.from(v.signer()), v.registeredAt(),
             v.annulled() ? "ANULADO" : "REGISTRADO", TreatmentAnnulmentResponse.from(v.annulment()));
     }
 }

@@ -45,7 +45,9 @@ class ServiceDomainBoundariesTest {
         Map.entry("platform", Set.of("auth", "organization", "staff")),
         Map.entry("staff", Set.of()),
         // add-treatments design.md D6: sin dentalchart (la dependencia de ADR-0012 es de orden, no de código).
-        Map.entry("treatment", Set.of("clinicalhistory", "consultationnote", "patient", "staff")));
+        Map.entry("treatment", Set.of("clinicalhistory", "consultationnote", "patient", "staff", "treatmentplan")),
+        // add-treatment-plans design.md D5: el plan no depende de treatment (lee su persistencia); sin ciclo.
+        Map.entry("treatmentplan", Set.of("clinicalhistory", "patient", "staff")));
 
     private static final Pattern DOMAIN = Pattern.compile("^com\\.odontorisas\\.service\\.([a-z0-9_]+)(\\..*)?$");
 

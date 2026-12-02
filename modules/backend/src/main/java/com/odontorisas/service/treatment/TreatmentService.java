@@ -6,6 +6,7 @@ import com.odontorisas.common.PatientStatus;
 import com.odontorisas.common.SignerCredential;
 import com.odontorisas.common.SignerSnapshot;
 import com.odontorisas.common.ToothSurface;
+import com.odontorisas.common.TreatmentLocation;
 import com.odontorisas.common.TreatmentLocationKind;
 import com.odontorisas.persistence.entity.OrganizationSettings;
 import com.odontorisas.persistence.entity.Patient;
@@ -26,6 +27,7 @@ import com.odontorisas.service.patient.PatientNotFoundException;
 import com.odontorisas.service.staff.ClinicalCapacityRequiredException;
 import com.odontorisas.service.staff.ClinicalCapacityService;
 import com.odontorisas.service.staff.ClinicalCapacityService.CapacityView;
+import com.odontorisas.service.treatmentplan.TreatmentPlanService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,13 +65,14 @@ public class TreatmentService {
     private final OrganizationSettingsRepository settingsRepository;
     private final ClinicalHistoryService clinicalHistoryService;
     private final ClinicalCapacityService capacityService;
+    private final TreatmentPlanService treatmentPlanService;
     private final Clock clock;
 
     public TreatmentService(TreatmentRepository treatmentRepository, TreatmentAnnulmentRepository annulmentRepository,
                             TreatmentProcedureRepository procedureRepository, PatientRepository patientRepository,
                             ConsultationNoteRepository noteRepository, OrganizationSettingsRepository settingsRepository,
                             ClinicalHistoryService clinicalHistoryService, ClinicalCapacityService capacityService,
-                            Clock clock) {
+                            TreatmentPlanService treatmentPlanService, Clock clock) {
         this.treatmentRepository = treatmentRepository;
         this.annulmentRepository = annulmentRepository;
         this.procedureRepository = procedureRepository;
@@ -78,19 +81,20 @@ public class TreatmentService {
         this.settingsRepository = settingsRepository;
         this.clinicalHistoryService = clinicalHistoryService;
         this.capacityService = capacityService;
+        this.treatmentPlanService = treatmentPlanService;
         this.clock = clock;
     }
 
     /** Datos del registro, ya validados en el DTO salvo lo que solo sabe el servicio (D3). */
     public record RegisterData(Long procedureId, LocalDate performedOn, TreatmentLocation location, BigDecimal price,
-                               String observation, Long consultationNoteId) {}
+                               String observation, Long consultationNoteId, Long planItemId) {}
 
     public record AnnulmentView(String reason, SignerCredential signer, Long signedByUserId, Instant annulledAt) {}
 
     public record TreatmentView(Long id, Long patientId, Long procedureId, String procedureName, String procedureCode,
                                 BigDecimal price, LocalDate performedOn, TreatmentLocationKind locationKind,
                                 List<Integer> teeth, List<ToothSurface> surfaces, String observation,
-                                Long consultationNoteId, Long signedByUserId, SignerCredential signer,
+                                Long consultationNoteId, Long planItemId, Long signedByUserId, SignerCredential signer,
                                 Instant registeredAt, AnnulmentView annulment) {
         public boolean annulled() {
             return annulment != null;
@@ -162,6 +166,10 @@ public class TreatmentService {
                 .orElseThrow(() -> new InvalidTreatmentException("consultationNoteId",
                     "La nota de consulta no existe o no es de este paciente."));
         }
+        if (data.planItemId() != null) {
+            // Ítem → comprobación, el mismo orden que el trigger de V35 (add-treatment-plans design.md D4).
+            treatmentPlanService.lockRealizableItem(patientId, data.planItemId(), procedure.getId());
+        }
 
         Treatment treatment = Treatment.builder()
             .patientId(patientId)
@@ -175,6 +183,7 @@ public class TreatmentService {
             .surfaces(location.surfaces().stream().map(ToothSurface::code).toArray(String[]::new))
             .observation(blankToNull(data.observation()))
             .consultationNoteId(data.consultationNoteId())
+            .planItemId(data.planItemId())
             .signedByUserId(signer.userId())
             .signature(Signature.of(signer))
             .registeredAt(clock.instant())
@@ -236,7 +245,8 @@ public class TreatmentService {
             t.getProcedureCode(), t.getPrice(), t.getPerformedOn(), t.getLocationKind(),
             Arrays.stream(t.getTeeth()).map(Short::intValue).toList(),
             Arrays.stream(t.getSurfaces()).map(TreatmentService::surface).toList(),
-            t.getObservation(), t.getConsultationNoteId(), t.getSignedByUserId(), Signature.read(t.getSignature()),
+            t.getObservation(), t.getConsultationNoteId(), t.getPlanItemId(), t.getSignedByUserId(),
+            Signature.read(t.getSignature()),
             t.getRegisteredAt(), annulment);
     }
 

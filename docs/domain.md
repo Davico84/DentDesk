@@ -271,6 +271,7 @@ Lo que el odontólogo **hizo** y cuánto cuesta (`add-treatments`). Solo lo **re
 - `patient` (FK), `procedure` (FK) + **copia** de `procedureName`, `procedureCode` y `price` al registrar (el precio es ajustable en el registro; un cambio posterior del tarifario no lo altera)
 - `performedOn` (día clínico, no posterior a hoy en la zona de la clínica), `registeredAt` (instante real)
 - Ubicación: `locationKind` (`GENERAL` / `TOOTH` con superficies opcionales que apliquen a la pieza / `TOOTH_RANGE` de dos o más piezas en orden), `teeth` y `surfaces` como arreglos en la fila
+- `planItem` (FK opcional: el ítem de un plan aceptado que realiza, `add-treatment-plans`)
 - `observation` (opcional), `consultationNote` (FK opcional, del mismo paciente; la nota no se modifica y, con tratamientos enlazados, deja de estar vacía y no se descarta)
 - Firma: quién lo registró y su credencial **fotografiada** (nombre, COP, "habilitado hasta"), como la admisión y la nota (`ADR-0016` D1)
 - Gate: paciente activo con Historia Clínica sellada (`enabledForTreatment`, `ADR-0011`) y capacidad clínica efectiva de quien registra
@@ -288,6 +289,27 @@ Lo que el odontólogo **hizo** y cuánto cuesta (`add-treatments`). Solo lo **re
 > - Menores: **temporal** (51–85) o **mixta** (temporal + permanente en erupción).
 > - Adultos: **permanente** (11–48).
 > Los hallazgos de `dental-chart` son por pieza FDI y el odontograma dibuja siempre ambas denticiones, así que la dentición mixta se soporta de forma natural (con un aviso no bloqueante si la pieza no corresponde a la edad). Se puede exponer un `dentitionStage` (`TEMPORARY`/`MIXED`/`PERMANENT`) derivado de la edad y ajustable manualmente.
+
+### `treatment-plans` → **TreatmentPlan + TreatmentPlanBlock + TreatmentPlanItem** (la INTENCIÓN y el presupuesto)
+
+Lo que se **propone** hacer, cuánto cuesta y si el paciente lo aceptó (`add-treatment-plans`). Lo realizado es `treatments` (`ADR-0012`); el plan solo organiza y presupuesta. Dato **clínico** (`ADR-0016` D2): leerlo y cambiarlo exige capacidad clínica.
+
+**TreatmentPlan** (el plan)
+- `patient` (FK), `status`, `copiedFromPlan` (FK opcional: rehacer uno anulado o abandonado), cierre (`closedAt`, `closedBy`, `closeReason`, obligatorio si se abandona)
+- **Un solo plan vivo por paciente** (`BORRADOR`, `PRESENTADO` o `ACEPTADO`), por índice único parcial. Crear exige la Historia Clínica sellada (`ADR-0006`).
+- Ciclo: `BORRADOR` → `PRESENTADO` → `ACEPTADO` → `FINALIZADO` (manual, sin ítems pendientes); salidas `ANULADO` (desde borrador o presentado) y `ABANDONADO` (solo desde aceptado, con motivo; lo pendiente queda histórico). Un plan cerrado no se modifica.
+
+**TreatmentPlanBlock** (el presupuesto)
+- `plan` (FK), `number` (1 = original; las adendas de `update-treatment-plans` serán 2, 3…), `status` (`BORRADOR`/`PRESENTADO`/`ACEPTADO`/`ANULADO`), presentación (`presentedAt/By`), aceptación firmada por el profesional (firma fotografiada) y `approvedAmount` fijado al aceptar.
+- El bloque 1 va con el plan: `BORRADOR`↔`BORRADOR`, `PRESENTADO`↔`PRESENTADO`, `ACEPTADO`/`FINALIZADO`/`ABANDONADO`↔`ACEPTADO`, `ANULADO`↔`ANULADO`. El monto aprobado del plan es la suma de los bloques aceptados.
+
+**TreatmentPlanItem** (un acto del presupuesto)
+- `block` (FK), `procedure` (FK) + copia de nombre, código y precio (ajustable en borrador), ubicación (`GENERAL`/`TOOTH`/`TOOTH_RANGE`, mismas reglas que un tratamiento), `position`. Un ítem es un acto: tres obturaciones son tres ítems.
+- Editable solo con su presupuesto en borrador. Su avance **se deriva**: `REALIZADO` si un `Treatment` lo apunta (`treatment.planItemId`) sin anulación, `PENDIENTE` si no; anular ese tratamiento lo devuelve a pendiente.
+
+> 🔒 **En la base** (V35): triggers que solo admiten las transiciones del ciclo y congelan lo presentado y lo cerrado, un constraint trigger diferido que exige el par plan ↔ bloque 1 al commit, y un trigger en `treatment` que garantiza un solo tratamiento sin anular por ítem, del mismo paciente y procedimiento y de un plan aceptado, aun ante inserciones directas simultáneas.
+>
+> **Pendiente:** adendas (`update-treatment-plans`), firma del paciente (con el consentimiento ⚠️), impresión del presupuesto, descuento global y vista de cobro (`patient-billing`), métricas (`dashboard`).
 
 ### `images` → **Image**
 Imagen clínica (radiografía/foto) almacenada en S3.
@@ -361,6 +383,10 @@ erDiagram
     TreatmentProcedure ||--o{ Treatment : "tarifa (copiada)"
     ConsultationNote |o--o{ Treatment : "registrado en"
     Treatment ||--o| TreatmentAnnulment : "anulado por"
+    Patient ||--o{ TreatmentPlan : "tiene (uno vivo)"
+    TreatmentPlan ||--|{ TreatmentPlanBlock : "presupuesta"
+    TreatmentPlanBlock ||--o{ TreatmentPlanItem : "contiene"
+    TreatmentPlanItem |o--o{ Treatment : "realizado por"
     Patient ||--o{ Image : "tiene"
     Treatment ||--o{ Image : "documenta"
     Patient ||--o| DentalChartBlock : "odontograma inicial"

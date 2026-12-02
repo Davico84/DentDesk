@@ -19,6 +19,7 @@ import { useProcedures, useRegisterTreatment } from "../hooks/useTreatmentsApi";
 import { parseTeeth, registerTreatmentSchema, type RegisterTreatmentValues } from "../schemas/treatment";
 import { formatPen } from "../utils/treatmentDisplay";
 import { TreatmentLocationFields } from "./TreatmentLocationFields";
+import type { PlanItemPreset } from "../utils/planItemPreset";
 
 const SERVER_FIELD: Record<string, keyof RegisterTreatmentValues> = {
   "location.teeth": "teeth",
@@ -31,15 +32,20 @@ const SERVER_FIELD: Record<string, keyof RegisterTreatmentValues> = {
  * Registrar un tratamiento realizado: procedimiento del tarifario activo (precarga su precio, ajustable), fecha, dónde
  * se aplicó, importe y observación. Desde una nota se envía enlazado a ella. Lo que decide el servidor (Historia no
  * sellada, procedimiento desactivado, sin capacidad clínica) se muestra en el diálogo.
+ *
+ * Desde un ítem de un plan aceptado (`planItem`, add-treatment-plans) el procedimiento queda fijo —el servidor exige el
+ * del ítem— y la ubicación y el importe se precargan del ítem, ajustables.
  */
 export function RegisterTreatmentDialog({
   patientId,
   consultationNoteId,
+  planItem,
   open,
   onOpenChange,
 }: {
   patientId: number;
   consultationNoteId?: number;
+  planItem?: PlanItemPreset;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -50,12 +56,12 @@ export function RegisterTreatmentDialog({
       resolver: zodResolver(registerTreatmentSchema),
       mode: "onTouched",
       defaultValues: {
-        procedureId: "",
+        procedureId: planItem ? String(planItem.procedureId) : "",
         performedOn: clinicToday(),
-        kind: "GENERAL",
-        teeth: "",
-        surfaces: [],
-        price: "",
+        kind: planItem?.locationKind ?? "GENERAL",
+        teeth: planItem ? planItem.teeth.join(", ") : "",
+        surfaces: planItem?.surfaces ?? [],
+        price: planItem ? planItem.price.toFixed(2) : "",
         observation: "",
       },
     });
@@ -65,10 +71,11 @@ export function RegisterTreatmentDialog({
   const teeth = useWatch({ control, name: "teeth" });
   const selected = procedures.data?.find((p) => String(p.id) === procedureId);
 
-  // Al elegir un procedimiento se precarga su precio; quien registra lo puede ajustar después.
+  // Al elegir un procedimiento se precarga su precio; quien registra lo puede ajustar después. Desde un ítem del plan
+  // el precio ya viene del presupuesto: no se pisa con el del tarifario.
   useEffect(() => {
-    if (selected) setValue("price", selected.price.toFixed(2));
-  }, [selected, setValue]);
+    if (selected && !planItem) setValue("price", selected.price.toFixed(2));
+  }, [selected, planItem, setValue]);
 
   const close = (next: boolean) => {
     if (!next) {
@@ -90,6 +97,7 @@ export function RegisterTreatmentDialog({
       price: values.price === "" ? undefined : Number(values.price),
       observation: values.observation.trim() || undefined,
       consultationNoteId,
+      planItemId: planItem?.id,
     };
     registerMutation.mutate(data, {
       onSuccess: () => close(false),
@@ -123,15 +131,22 @@ export function RegisterTreatmentDialog({
               registras otro.
             </DialogDescription>
           </DialogHeader>
-          <SelectField
-            label="Procedimiento"
-            name="procedureId"
-            register={register}
-            error={errors.procedureId}
-            options={options}
-            placeholder="Elige un procedimiento"
-            required
-          />
+          {planItem ? (
+            <p className="rounded-xl border bg-muted/40 px-3 py-2 text-sm">
+              <span className="text-muted-foreground">Ítem del plan: </span>
+              <span className="font-medium">{planItem.procedureName}</span>
+            </p>
+          ) : (
+            <SelectField
+              label="Procedimiento"
+              name="procedureId"
+              register={register}
+              error={errors.procedureId}
+              options={options}
+              placeholder="Elige un procedimiento"
+              required
+            />
+          )}
           <FormField
             label="Fecha de realización"
             name="performedOn"

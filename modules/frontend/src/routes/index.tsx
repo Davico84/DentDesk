@@ -7,6 +7,7 @@ import { AppointmentsScreen } from "@/screens/appointments/AppointmentsScreen";
 import { BusinessHoursSettingsScreen } from "@/screens/settings/BusinessHoursSettingsScreen";
 import { ProceduresSettingsScreen } from "@/screens/settings/ProceduresSettingsScreen";
 import { PatientTreatmentsScreen } from "@/screens/treatments/PatientTreatmentsScreen";
+import { TreatmentPlanScreen } from "@/screens/treatment-plans/TreatmentPlanScreen";
 import { StaffSettingsScreen } from "@/screens/settings/StaffSettingsScreen";
 import { PatientListScreen } from "@/screens/patients/PatientListScreen";
 import { PatientFormScreen } from "@/screens/patients/PatientFormScreen";
@@ -66,6 +67,7 @@ export const appRoutes: RouteObject[] = [
             { path: PATHS.DENTAL_CHART, element: <DentalChartScreen /> },
             { path: PATHS.CONSULTATION_NOTES, element: <ConsultationNotesScreen /> },
             { path: PATHS.TREATMENTS, element: <PatientTreatmentsScreen /> },
+            { path: PATHS.TREATMENT_PLAN, element: <TreatmentPlanScreen /> },
           ]),
           section("appointments", [{ path: PATHS.APPOINTMENTS, element: <AppointmentsScreen /> }]),
           section("branding", [{ path: PATHS.BRANDING, element: <BrandingSettingsScreen /> }]),

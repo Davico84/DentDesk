@@ -1,8 +1,5 @@
-package com.odontorisas.service.treatment;
+package com.odontorisas.common;
 
-import com.odontorisas.common.FdiTooth;
-import com.odontorisas.common.ToothSurface;
-import com.odontorisas.common.TreatmentLocationKind;
 
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -10,7 +7,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Ubicación de un tratamiento en la boca (add-treatments design.md D1, "Ubicación del tratamiento en la boca"):
+ * Ubicación de un tratamiento o de un ítem de un plan en la boca (add-treatments design.md D1; add-treatment-plans D5,
+ * que la movió a {@code common} para que la usen los dos dominios sin depender uno del otro):
  * {@code GENERAL} sin piezas ni superficies; {@code TOOTH} con una pieza FDI válida y superficies opcionales,
  * aplicables a esa pieza y sin repetir; {@code TOOTH_RANGE} con dos o más piezas FDI válidas y distintas, en el
  * orden dado, sin superficies. Lo que la base también comprueba (V34) se repite aquí para responder un 400 con el
@@ -26,11 +24,11 @@ public record TreatmentLocation(TreatmentLocationKind kind, List<Integer> teeth,
     /**
      * Valida la ubicación.
      *
-     * @throws InvalidTreatmentException con el campo {@code location} si no es coherente
+     * @throws InvalidLocationException con el campo ({@code location…}) si no es coherente
      */
     public TreatmentLocation validated() {
         if (kind == null) {
-            throw new InvalidTreatmentException("location.kind", "La ubicación es obligatoria.");
+            throw new InvalidLocationException("location.kind", "La ubicación es obligatoria.");
         }
         switch (kind) {
             case GENERAL -> {
@@ -47,11 +45,11 @@ public record TreatmentLocation(TreatmentLocationKind kind, List<Integer> teeth,
                 Set<ToothSurface> seen = EnumSet.noneOf(ToothSurface.class);
                 for (ToothSurface surface : surfaces) {
                     if (surface == null || !applicable.contains(surface)) {
-                        throw new InvalidTreatmentException("location.surfaces",
+                        throw new InvalidLocationException("location.surfaces",
                             "La superficie " + label(surface) + " no aplica a la pieza " + tooth + ".");
                     }
                     if (!seen.add(surface)) {
-                        throw new InvalidTreatmentException("location.surfaces",
+                        throw new InvalidLocationException("location.surfaces",
                             "La superficie " + label(surface) + " está repetida.");
                     }
                 }
@@ -76,7 +74,7 @@ public record TreatmentLocation(TreatmentLocationKind kind, List<Integer> teeth,
 
     private static int requireValidTooth(Integer tooth) {
         if (tooth == null || !FdiTooth.isValid(tooth)) {
-            throw new InvalidTreatmentException("location.teeth", "La pieza " + tooth + " no es un número FDI válido.");
+            throw new InvalidLocationException("location.teeth", "La pieza " + tooth + " no es un número FDI válido.");
         }
         return tooth;
     }
@@ -85,7 +83,7 @@ public record TreatmentLocation(TreatmentLocationKind kind, List<Integer> teeth,
         return surface == null ? "vacía" : surface.name().toLowerCase();
     }
 
-    private static InvalidTreatmentException invalid(String message) {
-        return new InvalidTreatmentException("location", message);
+    private static InvalidLocationException invalid(String message) {
+        return new InvalidLocationException("location", message);
     }
 }

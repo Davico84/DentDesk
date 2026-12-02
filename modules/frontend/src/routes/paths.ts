@@ -22,6 +22,7 @@ export const PATHS = {
   DENTAL_CHART: "/patients/:id/dental-chart",
   CONSULTATION_NOTES: "/patients/:id/consultations",
   TREATMENTS: "/patients/:id/treatments",
+  TREATMENT_PLAN: "/patients/:id/treatment-plan",
   /** De la persona, no de una sección: se llega desde el menú de la cuenta. */
   PROFILE: "/profile",
   /** Ruta anterior de la credencial: redirige a su sección en Mi perfil, para no romper enlaces guardados. */
@@ -48,3 +49,5 @@ export const scheduleAppointmentPath = (patientId: number, date: string) =>
 export const consultationNotesPath = (id: number) => `/patients/${id}/consultations`;
 /** Construye la ruta de los tratamientos realizados de un paciente. */
 export const treatmentsPath = (id: number) => `/patients/${id}/treatments`;
+/** Construye la ruta del plan de tratamiento de un paciente. */
+export const treatmentPlanPath = (id: number) => `/patients/${id}/treatment-plan`;

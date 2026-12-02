@@ -6,7 +6,7 @@ import com.odontorisas.persistence.repository.TreatmentAnnulmentRepository;
 import com.odontorisas.persistence.repository.TreatmentRepository;
 import com.odontorisas.service.staff.ClinicalCapacityRequiredException;
 import com.odontorisas.service.treatment.TreatmentAlreadyAnnulledException;
-import com.odontorisas.service.treatment.TreatmentLocation;
+import com.odontorisas.common.TreatmentLocation;
 import com.odontorisas.service.treatment.TreatmentService;
 import com.odontorisas.service.treatment.TreatmentService.RegisterData;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,7 +66,7 @@ class TreatmentConcurrencyIT extends AbstractConsultationNoteIT {
 
     private RegisterData general() {
         return new RegisterData(procedure, LocalDate.now(ZoneId.of("America/Lima")),
-            new TreatmentLocation(TreatmentLocationKind.GENERAL, null, null), null, null, null);
+            new TreatmentLocation(TreatmentLocationKind.GENERAL, null, null), null, null, null, null);
     }
 
     /** Corre {@code work} en un hilo propio con la sesión de {@code someUser}; devuelve lo que lanzó o {@code null}. */

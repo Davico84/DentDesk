@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ClipboardList, NotebookPen, Pencil, Smile, Stethoscope, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, ClipboardList, NotebookPen, Pencil, Smile, Stethoscope, Users } from "lucide-react";
 import { Button } from "@/modules/core/ui/button";
 import { cn } from "@/modules/core/utils/cn";
 import { buttonVariants } from "@/modules/core/ui/button-variants";
@@ -12,6 +12,7 @@ import {
   consultationNotesPath,
   dentalChartPath,
   patientEditPath,
+  treatmentPlanPath,
   treatmentsPath,
 } from "@/routes/paths";
 import {
@@ -94,6 +95,10 @@ export function PatientDetail() {
             <Link to={dentalChartPath(id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), DOC_LINK_MOBILE)}>
               <Smile className="mr-2 size-4 max-sm:mr-0" />
               Odontograma
+            </Link>
+            <Link to={treatmentPlanPath(id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), DOC_LINK_MOBILE)}>
+              <ClipboardCheck className="mr-2 size-4 max-sm:mr-0" />
+              Plan
             </Link>
             <Link to={treatmentsPath(id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), DOC_LINK_MOBILE)}>
               <Stethoscope className="mr-2 size-4 max-sm:mr-0" />

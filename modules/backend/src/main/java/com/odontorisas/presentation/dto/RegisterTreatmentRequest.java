@@ -39,9 +39,14 @@ public record RegisterTreatmentRequest(
     String observation,
 
     @Schema(description = "Nota de consulta del mismo paciente a la que se enlaza, si la hay.")
-    Long consultationNoteId) {
+    Long consultationNoteId,
+
+    @Schema(description = "Ítem pendiente de un plan aceptado del paciente que este tratamiento realiza, si lo hay. "
+        + "Debe tener el mismo procedimiento.")
+    Long planItemId) {
 
     public RegisterData toData() {
-        return new RegisterData(procedureId, performedOn, location.toLocation(), price, observation, consultationNoteId);
+        return new RegisterData(procedureId, performedOn, location.toLocation(), price, observation, consultationNoteId,
+            planItemId);
     }
 }
