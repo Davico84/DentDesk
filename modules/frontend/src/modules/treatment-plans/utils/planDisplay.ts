@@ -23,3 +23,12 @@ export function planActions(status: TreatmentPlanResponseStatus) {
     copy: status === "ANULADO" || status === "ABANDONADO",
   };
 }
+
+/**
+ * Si el presupuesto del plan se puede imprimir (update-treatment-plans-printable-budget D3): el que fue presentado,
+ * vigente o cerrado tras aceptarse. Ni el borrador (los precios aún cambian) ni el anulado (nunca rigió). La usan el
+ * botón y la ruta del documento, para que no diverjan.
+ */
+export function canPrintBudget(status: TreatmentPlanResponseStatus): boolean {
+  return status === "PRESENTADO" || status === "ACEPTADO" || status === "FINALIZADO" || status === "ABANDONADO";
+}

@@ -286,4 +286,41 @@ describe("TreatmentPlanScreen", () => {
     await user.click(screen.getByRole("button", { name: "Copiar a un plan nuevo" }));
     await waitFor(() => expect(lastCall("/treatment-plans")?.body).toEqual({ copyFromPlanId: 7 }));
   });
+
+  // update-treatment-plans-printable-budget 3.5: qué planes ofrecen imprimir su presupuesto.
+  it("ofrece imprimir el presupuesto de un plan presentado, con el enlace a su documento", async () => {
+    plans = { ...plans, current: plan("PRESENTADO", [ITEM_16]) };
+    renderScreen();
+
+    const link = await screen.findByRole("link", { name: "Imprimir presupuesto" });
+    expect(link).toHaveAttribute("href", "/patients/1/treatment-plan/7/budget");
+  });
+
+  it("ofrece imprimir un finalizado y un abandonado del historial", async () => {
+    plans = {
+      ...plans,
+      history: [
+        plan("FINALIZADO", [{ ...ITEM_16, progress: "REALIZADO" }]),
+        plan("ABANDONADO", [ITEM_16], { id: 8, closeReason: "se mudó" }),
+      ],
+    };
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByText(/Historial \(2\)/));
+    const links = screen.getAllByRole("link", { name: "Imprimir presupuesto" });
+    expect(links.map((l) => l.getAttribute("href"))).toEqual([
+      "/patients/1/treatment-plan/7/budget",
+      "/patients/1/treatment-plan/8/budget",
+    ]);
+  });
+
+  it("no ofrece imprimir un borrador ni un anulado", async () => {
+    plans = { ...plans, current: plan("BORRADOR", [ITEM_16]), history: [plan("ANULADO", [ITEM_16], { id: 8 })] };
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByText(/Historial \(1\)/));
+    expect(screen.queryByRole("link", { name: "Imprimir presupuesto" })).not.toBeInTheDocument();
+  });
 });

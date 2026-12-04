@@ -91,7 +91,8 @@ en la vista previa de impresión con "gráficos de fondo" activado, que es cuand
 - Edad: años cumplidos a la fecha de impresión, calculados igual que `isMinor` de `patients`; se agrega `ageInYears`
   junto a `isMinor` en `patients/schemas/patient.ts` y `isMinor` pasa a usarla (una sola regla de edad). El rótulo
   "Paciente o tutor" usa `isMinor`.
-- Fechas con `calendarDateLabel`, igual que `TreatmentPlanCard` (fecha de presentación y de aceptación).
+- Fechas de presentación y aceptación en la **hora local** del navegador, en formato largo ("4 de diciembre de 2026"), con `instantDateLabel` de `budgetDisplay.ts`. *Cambio respecto de lo previsto* (`calendarDateLabel` como la tarjeta): esa función recorta el ISO en UTC, y en Lima lo que pasó después de las 19:00 sale con fecha del día siguiente; en un papel firmado la fecha importa. La tarjeta del plan no se toca en este change.
+- La edad lee `YYYY-MM-DD` como fecha **local** (`parseCalendarDate`): `new Date("YYYY-MM-DD")` es medianoche UTC, que en Lima cae el día anterior y adelantaba un día los cumpleaños, también en `isMinor` (un paciente que cumplía 18 mañana figuraba mayor hoy). Corregido junto con la unificación de la regla de edad.
 - Número del presupuesto: `N° <planId>-<número de bloque>` (p. ej. `N° 42-1`): identifica el papel sin inventar una
   numeración nueva.
 

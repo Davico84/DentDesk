@@ -23,6 +23,8 @@ export const PATHS = {
   CONSULTATION_NOTES: "/patients/:id/consultations",
   TREATMENTS: "/patients/:id/treatments",
   TREATMENT_PLAN: "/patients/:id/treatment-plan",
+  /** Documento del presupuesto para imprimir: fuera del shell (update-treatment-plans-printable-budget D1). */
+  TREATMENT_PLAN_BUDGET: "/patients/:id/treatment-plan/:planId/budget",
   /** De la persona, no de una sección: se llega desde el menú de la cuenta. */
   PROFILE: "/profile",
   /** Ruta anterior de la credencial: redirige a su sección en Mi perfil, para no romper enlaces guardados. */
@@ -51,3 +53,6 @@ export const consultationNotesPath = (id: number) => `/patients/${id}/consultati
 export const treatmentsPath = (id: number) => `/patients/${id}/treatments`;
 /** Construye la ruta del plan de tratamiento de un paciente. */
 export const treatmentPlanPath = (id: number) => `/patients/${id}/treatment-plan`;
+
+export const treatmentPlanBudgetPath = (patientId: number, planId: number) =>
+  `/patients/${patientId}/treatment-plan/${planId}/budget`;
