@@ -1,5 +1,13 @@
-import { describe, it, expect } from "vitest";
-import { patientSchema, toRequest, toDefaults, isMinor, documentMaxLength, type PatientValues } from "./patient";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  patientSchema,
+  toRequest,
+  toDefaults,
+  isMinor,
+  ageInYears,
+  documentMaxLength,
+  type PatientValues,
+} from "./patient";
 
 function isoYearsAgo(years: number): string {
   const d = new Date();
@@ -179,6 +187,31 @@ describe("patientSchema — contacto de emergencia condicional", () => {
   it("con teléfono propio, el contacto de emergencia sigue siendo opcional", () => {
     const result = patientSchema.safeParse(values({ phone: "+51987654321" }));
     expect(result.success).toBe(true);
+  });
+});
+
+describe("ageInYears", () => {
+  // 2026-12-04 a las 23:00 locales: tarde a propósito, para que una lectura en UTC se corra de día.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 4, 23, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("cumple años hoy: ya los tiene", () => {
+    expect(ageInYears("2008-12-04")).toBe(18);
+    expect(isMinor("2008-12-04")).toBe(false);
+  });
+
+  it("cumple años mañana: todavía no los tiene", () => {
+    expect(ageInYears("2008-12-05")).toBe(17);
+    expect(isMinor("2008-12-05")).toBe(true);
+  });
+
+  it("fecha vacía o inválida: sin edad", () => {
+    expect(ageInYears("")).toBeNull();
+    expect(ageInYears("2008-02-30")).toBeNull();
+    expect(ageInYears("no es fecha")).toBeNull();
   });
 });
 

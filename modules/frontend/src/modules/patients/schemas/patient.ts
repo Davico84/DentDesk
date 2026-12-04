@@ -9,16 +9,36 @@ import type { PatientRequest, PatientResponse } from "@/modules/core/services/ge
 /** Mayoría de edad, en paridad con el backend (`common/Ages`, design.md D2). */
 const ADULT_AGE = 18;
 
-/** Minoría derivada de la fecha de nacimiento (`YYYY-MM-DD`). Cadena vacía o inválida → false. */
-export function isMinor(birthDate: string): boolean {
-  if (!birthDate) return false;
-  const born = new Date(birthDate);
-  if (Number.isNaN(born.getTime())) return false;
+/**
+ * Fecha de calendario `YYYY-MM-DD` como fecha **local**. `new Date("YYYY-MM-DD")` la lee como medianoche UTC, que al
+ * oeste de Greenwich (Lima, UTC-5) cae en el día anterior y adelanta un día los cumpleaños. Inválida → `null`.
+ */
+export function parseCalendarDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
+  const date = new Date(year, month, day);
+  return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day ? date : null;
+}
+
+/**
+ * Años cumplidos hoy a partir de la fecha de nacimiento (`YYYY-MM-DD`); cadena vacía o inválida → `null`. Es la única
+ * regla de edad del frontend: la usan la minoría, la edad legible y el presupuesto impreso.
+ */
+export function ageInYears(birthDate: string): number | null {
+  const born = parseCalendarDate(birthDate);
+  if (!born) return null;
   const now = new Date();
   let age = now.getFullYear() - born.getFullYear();
   const m = now.getMonth() - born.getMonth();
   if (m < 0 || (m === 0 && now.getDate() < born.getDate())) age--;
-  return age < ADULT_AGE;
+  return age;
+}
+
+/** Minoría derivada de la fecha de nacimiento (`YYYY-MM-DD`). Cadena vacía o inválida → false. */
+export function isMinor(birthDate: string): boolean {
+  const age = ageInYears(birthDate);
+  return age !== null && age < ADULT_AGE;
 }
 
 /**
