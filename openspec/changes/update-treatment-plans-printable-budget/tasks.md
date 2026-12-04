@@ -20,7 +20,7 @@
 ## 4. Cierre
 
 - [x] 4.1 `pnpm --filter dentdesk-frontend validate` en verde y `openspec validate update-treatment-plans-printable-budget --strict`
-- [ ] 4.2 Prueba manual con datos falsos en local: imprimir (o guardar como PDF) un presupuesto presentado, uno aceptado, uno de un menor y uno de una clínica sin logo, con la app en modo claro y en oscuro; en oscuro, con "gráficos de fondo" activado en el diálogo, la vista previa no muestra ningún fondo oscuro (ni alrededor de la hoja); revisar que entra en una hoja A4 y se lee en blanco y negro
+- [x] 4.2 Prueba manual con datos falsos en local: imprimir (o guardar como PDF) un presupuesto presentado, uno aceptado, uno de un menor y uno de una clínica sin logo, con la app en modo claro y en oscuro; en oscuro, con "gráficos de fondo" activado en el diálogo, la vista previa no muestra ningún fondo oscuro (ni alrededor de la hoja); revisar que entra en una hoja A4 y se lee en blanco y negro
 - [x] 4.3 `docs/vision.md`: marcar el presupuesto imprimible como hecho en la entrada de `treatment-plans` (`docs/domain.md` no cambia)
 
 ## Workflow follow-up
