@@ -7,6 +7,7 @@ import { AppointmentsScreen } from "@/screens/appointments/AppointmentsScreen";
 import { BusinessHoursSettingsScreen } from "@/screens/settings/BusinessHoursSettingsScreen";
 import { ProceduresSettingsScreen } from "@/screens/settings/ProceduresSettingsScreen";
 import { PatientTreatmentsScreen } from "@/screens/treatments/PatientTreatmentsScreen";
+import { TreatmentPlanBudgetScreen } from "@/screens/treatment-plans/TreatmentPlanBudgetScreen";
 import { TreatmentPlanScreen } from "@/screens/treatment-plans/TreatmentPlanScreen";
 import { StaffSettingsScreen } from "@/screens/settings/StaffSettingsScreen";
 import { PatientListScreen } from "@/screens/patients/PatientListScreen";
@@ -81,6 +82,9 @@ export const appRoutes: RouteObject[] = [
           { path: PATHS.LEGACY_PROFESSIONAL_CREDENTIAL, element: <Navigate to={PROFILE_CREDENTIAL} replace /> },
         ],
       },
+      // Documentos para imprimir: con la sesión y los roles de su sección, pero sin el shell (barra lateral y
+      // cabecera no van al papel). update-treatment-plans-printable-budget D1.
+      section("patients", [{ path: PATHS.TREATMENT_PLAN_BUDGET, element: <TreatmentPlanBudgetScreen /> }]),
     ],
   },
 ];
