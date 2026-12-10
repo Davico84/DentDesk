@@ -171,3 +171,15 @@ describe("Fin de la espera de arranque", () => {
     expect(ids.filter((id) => !clearedIds.has(id))).toEqual([]);
   });
 });
+
+// update-treatment-plans-printable-budget 3.4 (D5): en impresión el fondo de la app no rodea la hoja, ni en oscuro.
+// jsdom no aplica @media print: se verifica que el contenedor lleve las clases; el resultado visual, a mano.
+describe("Impresión", () => {
+  it("el contenedor raíz se pinta blanco con texto negro al imprimir", async () => {
+    renderApp();
+    await advance(1000);
+    await finish(false);
+    const container = screen.getByText("App lista").parentElement;
+    expect(container).toHaveClass("print:bg-white", "print:text-black");
+  });
+});

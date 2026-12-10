@@ -8,7 +8,7 @@ estado del plan ni registrar nada. Solo puede imprimir quien puede ver los plane
 
 #### Scenario: Plan presentado
 - **WHEN** un odontólogo habilitado abre el plan presentado de un paciente
-- **THEN** el sistema ofrece "Imprimir presupuesto" y, al usarlo, muestra el documento listo para el diálogo de impresión del navegador, sin la navegación de la aplicación
+- **THEN** el sistema ofrece abrir su presupuesto y, al usarlo, muestra el documento listo para el diálogo de impresión del navegador, sin la navegación de la aplicación
 
 #### Scenario: Plan cerrado que llegó a aceptarse
 - **WHEN** un odontólogo habilitado consulta en el historial un plan finalizado o abandonado

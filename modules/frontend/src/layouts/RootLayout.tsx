@@ -32,7 +32,8 @@ export function RootLayout() {
     // reducedMotion="user": respeta prefers-reduced-motion del SO para TODA animación de
     // framer-motion de la app, una sola vez aquí (docs/frontend.md §4.2).
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-background text-foreground">
+      {/* print:: en impresión el fondo de la app no rodea la hoja, ni en modo oscuro (update-treatment-plans-printable-budget D5). */}
+      <div className="min-h-screen bg-background text-foreground print:bg-white print:text-black">
         <Outlet />
         {/* Ya iniciada la app: avisa si una petición tarda (update-slow-request-notice D3). Durante el
             arranque no se monta: ahí está a cargo ServerWarmupScreen. */}

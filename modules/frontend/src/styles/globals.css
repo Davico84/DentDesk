@@ -179,4 +179,25 @@
   html.dark {
     color-scheme: dark;
   }
+
+  /* Impresión (update-treatment-plans-printable-budget D5): el papel sale claro aunque la app esté en oscuro. Va
+     `html.dark` explícito porque la regla de arriba tiene más especificidad que `html` y ganaría; el `body` pinta
+     bg-background, oscuro en modo oscuro. El contenedor de RootLayout lleva sus propias clases print:. */
+  @media print {
+    html,
+    html.dark {
+      color-scheme: light;
+      background: white;
+      color: black;
+    }
+    body {
+      background: white;
+      color: black;
+    }
+  }
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
 }

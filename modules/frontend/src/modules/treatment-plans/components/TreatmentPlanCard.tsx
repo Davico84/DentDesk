@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Plus, Printer } from "lucide-react";
 import { HintTooltip } from "@/modules/core/components/HintTooltip";
 import { Button } from "@/modules/core/ui/button";
+import { buttonVariants } from "@/modules/core/ui/button-variants";
 import { ConfirmDialog } from "@/modules/core/ui/confirm-dialog";
 import type { TreatmentPlanItemResponse, TreatmentPlanResponse } from "@/modules/core/services/generated/model";
 import { getUserFriendlyError } from "@/modules/core/utils/apiError";
@@ -9,6 +11,7 @@ import { calendarDateLabel } from "@/modules/staff/utils/clinicalCapacityDisplay
 import { RegisterTreatmentDialog } from "@/modules/treatments/components/RegisterTreatmentDialog";
 import type { LocationKind } from "@/modules/treatments/schemas/treatment";
 import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { treatmentPlanBudgetPath } from "@/routes/paths";
 import {
   useAbandonPlan,
   useAcceptPlan,
@@ -18,7 +21,7 @@ import {
   usePresentPlan,
   useRemovePlanItem,
 } from "../hooks/useTreatmentPlansApi";
-import { planActions } from "../utils/planDisplay";
+import { canPrintBudget, planActions } from "../utils/planDisplay";
 import { PlanItemDialog } from "./PlanItemDialog";
 import { PlanItemRow } from "./PlanItemRow";
 import { PlanProgressSummary } from "./PlanProgressSummary";
@@ -76,6 +79,17 @@ export function TreatmentPlanCard({
           {plan.closeReason ? <p className="text-sm text-muted-foreground">Motivo: {plan.closeReason}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          {/* Utilidad, no acción de estado: va primero y en `ghost`, para no pesar como Finalizar o Abandonar. Navega a
+              la hoja del presupuesto; el que imprime es el botón de esa hoja. */}
+          {canPrintBudget(plan.status) ? (
+            <Link
+              to={treatmentPlanBudgetPath(patientId, plan.id)}
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              <Printer className="mr-2 size-4" aria-hidden="true" />
+              Presupuesto
+            </Link>
+          ) : null}
           {actions.present ? (
             <Button onClick={() => present.mutate(undefined)} disabled={present.isPending || items.length === 0}>
               Presentar
