@@ -292,7 +292,7 @@ describe("TreatmentPlanScreen", () => {
     plans = { ...plans, current: plan("PRESENTADO", [ITEM_16]) };
     renderScreen();
 
-    const link = await screen.findByRole("link", { name: "Imprimir presupuesto" });
+    const link = await screen.findByRole("link", { name: "Presupuesto" });
     expect(link).toHaveAttribute("href", "/patients/1/treatment-plan/7/budget");
   });
 
@@ -308,7 +308,7 @@ describe("TreatmentPlanScreen", () => {
     renderScreen();
 
     await user.click(await screen.findByText(/Historial \(2\)/));
-    const links = screen.getAllByRole("link", { name: "Imprimir presupuesto" });
+    const links = screen.getAllByRole("link", { name: "Presupuesto" });
     expect(links.map((l) => l.getAttribute("href"))).toEqual([
       "/patients/1/treatment-plan/7/budget",
       "/patients/1/treatment-plan/8/budget",
@@ -321,6 +321,6 @@ describe("TreatmentPlanScreen", () => {
     renderScreen();
 
     await user.click(await screen.findByText(/Historial \(1\)/));
-    expect(screen.queryByRole("link", { name: "Imprimir presupuesto" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Presupuesto" })).not.toBeInTheDocument();
   });
 });

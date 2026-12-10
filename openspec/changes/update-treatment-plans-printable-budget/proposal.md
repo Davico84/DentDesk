@@ -8,7 +8,7 @@ que el paciente (o su tutor) firma a mano. Es la opción A decidida al cerrar `t
 
 ## What Changes
 
-- **"Imprimir presupuesto"** en un plan cuyo presupuesto fue presentado: `PRESENTADO`, `ACEPTADO` y los cerrados
+- **Abrir el presupuesto para imprimir** ("Presupuesto") en un plan cuyo presupuesto fue presentado: `PRESENTADO`, `ACEPTADO` y los cerrados
   que llegaron a aceptarse (`FINALIZADO`, `ABANDONADO`). No en `BORRADOR` (los precios aún cambian) ni en `ANULADO`
   (nunca rigió).
 - Abre una **vista de documento** del presupuesto, sin la navegación de la app, pensada para A4 y blanco y negro, que

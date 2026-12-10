@@ -13,7 +13,7 @@
 
 - [x] 3.1 `PATHS.TREATMENT_PLAN_BUDGET` (`/patients/:id/treatment-plan/:planId/budget`) bajo `section("patients", …)` y **fuera** de `AppLayout` (D1); screen de una línea en `screens/treatment-plans/`
 - [x] 3.2 Feature de la vista: carga el paciente y `listTreatmentPlans` (mismas claves de caché), busca el plan por id; barra "Imprimir" (`window.print()`, solo al apretarla) y "Volver al plan", con `print:hidden` y la ayuda de desactivar encabezados y pies del navegador; estados: cargando, "Presupuesto no encontrado" (id inexistente, otro paciente, `BORRADOR`/`ANULADO`), `PlanAccessDenied` en `403` (D2)
-- [x] 3.3 "Imprimir presupuesto" en `TreatmentPlanCard`, solo si `canPrintBudget`, para el plan vivo y los del historial
+- [x] 3.3 Enlace "Presupuesto" en `TreatmentPlanCard`, solo si `canPrintBudget`, para el plan vivo y los del historial
 - [x] 3.4 Impresión en modo oscuro (D5): `@media print` en `styles/globals.css` con `color-scheme: light` para `html` y `html.dark`, fondo blanco y texto negro en `html`, `html.dark` y `body`, márgenes de `@page` A4; `print:bg-white print:text-black` en el contenedor raíz de `RootLayout`. Test de `RootLayout`: el contenedor lleva las clases de impresión
 - [x] 3.5 Tests con MSW de la vista y la tarjeta: la tarjeta ofrece imprimir en presentado y en un finalizado y un abandonado del historial, y no en borrador ni anulado; la ruta de un finalizado y la de un abandonado muestran su documento con el rótulo "Finalizado" y "Abandonado"; la ruta con un plan en borrador muestra "Presupuesto no encontrado"; `403` muestra el acceso denegado sin datos del plan; apretar "Imprimir" llama a `window.print` y no hace ninguna petición que modifique el plan (scenario "Imprimir no cambia el plan")
 

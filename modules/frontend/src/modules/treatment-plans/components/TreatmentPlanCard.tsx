@@ -79,6 +79,17 @@ export function TreatmentPlanCard({
           {plan.closeReason ? <p className="text-sm text-muted-foreground">Motivo: {plan.closeReason}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          {/* Utilidad, no acción de estado: va primero y en `ghost`, para no pesar como Finalizar o Abandonar. Navega a
+              la hoja del presupuesto; el que imprime es el botón de esa hoja. */}
+          {canPrintBudget(plan.status) ? (
+            <Link
+              to={treatmentPlanBudgetPath(patientId, plan.id)}
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              <Printer className="mr-2 size-4" aria-hidden="true" />
+              Presupuesto
+            </Link>
+          ) : null}
           {actions.present ? (
             <Button onClick={() => present.mutate(undefined)} disabled={present.isPending || items.length === 0}>
               Presentar
@@ -103,15 +114,6 @@ export function TreatmentPlanCard({
             <Button variant="outline" onClick={() => setClosing("abandon")}>
               Abandonar
             </Button>
-          ) : null}
-          {canPrintBudget(plan.status) ? (
-            <Link
-              to={treatmentPlanBudgetPath(patientId, plan.id)}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <Printer className="mr-2 size-4" aria-hidden="true" />
-              Imprimir presupuesto
-            </Link>
           ) : null}
           {actions.copy && canCopy && copyable > 0 ? (
             <Button variant="outline" onClick={() => copy.mutate(plan.id)} disabled={copy.isPending}>

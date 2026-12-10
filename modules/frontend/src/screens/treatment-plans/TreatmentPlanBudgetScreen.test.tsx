@@ -143,6 +143,26 @@ describe("TreatmentPlanBudgetScreen", () => {
     expect(await screen.findByText("Presupuesto no encontrado")).toBeInTheDocument();
   });
 
+  it("un paciente que no existe (404): presupuesto no encontrado, no un error de red", async () => {
+    server.use(
+      http.get("*/patients/1", () => HttpResponse.json({ status: 404 }, { status: 404 })),
+      http.get("*/patients/1/treatment-plans", () => HttpResponse.json({ status: 404 }, { status: 404 })),
+    );
+    renderBudget();
+
+    expect(await screen.findByText("Presupuesto no encontrado")).toBeInTheDocument();
+    expect(screen.queryByText("No pudimos cargar el presupuesto")).not.toBeInTheDocument();
+  });
+
+  it("si falla la red o el servidor: error de carga, no 'no encontrado'", async () => {
+    server.use(http.get("*/patients/1/treatment-plans", () => HttpResponse.json({ status: 500 }, { status: 500 })));
+    renderBudget();
+
+    expect(await screen.findByText("No pudimos cargar el presupuesto")).toBeInTheDocument();
+    expect(screen.queryByText("Presupuesto no encontrado")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Imprimir" })).not.toBeInTheDocument();
+  });
+
   it("sin capacidad clínica: acceso denegado, sin pedir los planes ni mostrar datos del plan", async () => {
     let asked = false;
     server.use(

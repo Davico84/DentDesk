@@ -34,6 +34,10 @@ Ver `proposal.md` (Why). Estado actual que condiciona el diseño:
 (el mismo `section("patients", …)`) pero **fuera** de `AppLayout`: la página es solo el documento más una barra
 "Imprimir / Volver" que no se imprime (`print:hidden`). Se abre en la **misma pestaña** desde `TreatmentPlanCard`.
 
+- En la tarjeta, el enlace dice **"Presupuesto"** (icono de impresora, variante `ghost`, primero en la fila de
+  acciones). *Cambio respecto de lo previsto* ("Imprimir presupuesto" en `outline` al final): el enlace navega a la
+  hoja, no imprime, y con el mismo peso que Finalizar o Abandonar competía con las acciones que cambian el estado.
+
 - *Alternativa descartada*: imprimir la pantalla del plan con `@media print` escondiendo la navegación. La pantalla del
   plan muestra avance, acciones y estados que no van al papel; esconder todo eso por CSS acopla dos diseños en un solo
   árbol y se rompe en cuanto la pantalla cambie.
@@ -92,9 +96,11 @@ en la vista previa de impresión con "gráficos de fondo" activado, que es cuand
   junto a `isMinor` en `patients/schemas/patient.ts` y `isMinor` pasa a usarla (una sola regla de edad). El rótulo
   "Paciente o tutor" usa `isMinor`.
 - Fechas de presentación y aceptación en la **hora local** del navegador, en formato largo ("4 de diciembre de 2026"), con `instantDateLabel` de `budgetDisplay.ts`. *Cambio respecto de lo previsto* (`calendarDateLabel` como la tarjeta): esa función recorta el ISO en UTC, y en Lima lo que pasó después de las 19:00 sale con fecha del día siguiente; en un papel firmado la fecha importa. La tarjeta del plan no se toca en este change.
-- La edad lee `YYYY-MM-DD` como fecha **local** (`parseCalendarDate`): `new Date("YYYY-MM-DD")` es medianoche UTC, que en Lima cae el día anterior y adelantaba un día los cumpleaños, también en `isMinor` (un paciente que cumplía 18 mañana figuraba mayor hoy). Corregido junto con la unificación de la regla de edad.
+- La edad lee `YYYY-MM-DD` como fecha **local** (`parseCalendarDate`): `new Date("YYYY-MM-DD")` es medianoche UTC, que en Lima cae el día anterior y adelantaba un día los cumpleaños, también en `isMinor` (un paciente que cumplía 18 mañana figuraba mayor hoy). Corregido junto con la unificación de la regla de edad. La validación de `birthDate` del formulario pasa a usar la misma lectura: `new Date` aceptaba una fecha imposible (`2008-02-30`) corriéndola al mes siguiente, la fecha pasaba la validación pero la edad salía vacía y el responsable del menor dejaba de exigirse. Nacido un 29 de febrero cumple el 1 de marzo en año no bisiesto, igual que `Period.between` del backend.
 - Número del presupuesto: `N° <planId>-<número de bloque>` (p. ej. `N° 42-1`): identifica el papel sin inventar una
   numeración nueva.
+
+- Un **404** del paciente o de sus planes (paciente inexistente o de otra clínica) es "Presupuesto no encontrado", no un error de carga; el error de carga queda para la red y el servidor.
 
 ### D7. Datos que el documento no muestra
 

@@ -32,6 +32,9 @@ export function BudgetPrintView({ patientId, planId }: { patientId: number; plan
   const denied = knownWithout || problem?.type === CAPACITY_REQUIRED;
   const plan = plans.data ? [plans.data.current, ...plans.data.history].find((p) => p?.id === planId) : undefined;
   const printable = !denied && plan && patient.data && canPrintBudget(plan.status) && plan.blocks.length > 0;
+  // Un paciente que no existe (o de otra clínica) responde 404, tanto al pedir el paciente como sus planes: es un
+  // presupuesto que no se encuentra, no un fallo de red.
+  const notFound = [plans.error, patient.error].some((error) => getApiProblem(error)?.status === 404);
 
   let body;
   if (denied) {
@@ -42,7 +45,9 @@ export function BudgetPrintView({ patientId, planId }: { patientId: number; plan
         <TreatmentsListSkeleton />
       </div>
     );
-  } else if (plans.isError || (patient.isError && getApiProblem(patient.error)?.status !== 404)) {
+  } else if (notFound) {
+    body = <BudgetNotFound />;
+  } else if (plans.isError || patient.isError) {
     body = <TreatmentsListError what="el presupuesto" />;
   } else if (printable && plan && patient.data) {
     body = (
