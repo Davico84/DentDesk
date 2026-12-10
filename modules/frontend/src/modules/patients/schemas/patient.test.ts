@@ -9,10 +9,16 @@ import {
   type PatientValues,
 } from "./patient";
 
+/** Fecha `YYYY-MM-DD` del calendario local: `toISOString` da el día UTC, que por la noche en Lima ya es mañana. */
+function localIso(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function isoYearsAgo(years: number): string {
   const d = new Date();
   d.setFullYear(d.getFullYear() - years);
-  return d.toISOString().slice(0, 10);
+  return localIso(d);
 }
 
 function values(overrides: Partial<PatientValues> = {}): PatientValues {
@@ -72,14 +78,14 @@ describe("patientSchema — fecha de nacimiento", () => {
   it("rechaza una fecha futura", () => {
     const future = new Date();
     future.setFullYear(future.getFullYear() + 1);
-    const result = patientSchema.safeParse(values({ birthDate: future.toISOString().slice(0, 10) }));
+    const result = patientSchema.safeParse(values({ birthDate: localIso(future) }));
     expect(result.success).toBe(false);
   });
 
   it("acepta hoy (un recién nacido) — que, siendo menor, necesita responsable", () => {
     const result = patientSchema.safeParse(
       values({
-        birthDate: new Date().toISOString().slice(0, 10),
+        birthDate: localIso(new Date()),
         guardianName: "María",
         guardianRelationship: "MOTHER",
         guardianPhone: "+51987654321",
@@ -90,6 +96,22 @@ describe("patientSchema — fecha de nacimiento", () => {
 
   it("rechaza una fecha inválida", () => {
     expect(patientSchema.safeParse(values({ birthDate: "no-es-fecha" })).success).toBe(false);
+  });
+
+  it("rechaza una fecha imposible en vez de correrla al mes siguiente (30-feb, 29-feb de año no bisiesto)", () => {
+    for (const birthDate of ["2008-02-30", "2023-02-29", "2010-13-01", "2010-04-31"]) {
+      const result = patientSchema.safeParse(values({ birthDate }));
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues.filter((i) => i.path[0] === "birthDate").map((i) => i.message)).toEqual([
+          "Fecha inválida",
+        ]);
+      }
+    }
+  });
+
+  it("acepta el 29 de febrero de un año bisiesto", () => {
+    expect(patientSchema.safeParse(values({ birthDate: "2000-02-29" })).success).toBe(true);
   });
 });
 
@@ -206,6 +228,13 @@ describe("ageInYears", () => {
   it("cumple años mañana: todavía no los tiene", () => {
     expect(ageInYears("2008-12-05")).toBe(17);
     expect(isMinor("2008-12-05")).toBe(true);
+  });
+
+  it("nacido un 29 de febrero: en año no bisiesto cumple el 1 de marzo (como Period.between del backend)", () => {
+    vi.setSystemTime(new Date(2026, 1, 28, 12, 0));
+    expect(ageInYears("2008-02-29")).toBe(17);
+    vi.setSystemTime(new Date(2026, 2, 1, 12, 0));
+    expect(ageInYears("2008-02-29")).toBe(18);
   });
 
   it("fecha vacía o inválida: sin edad", () => {

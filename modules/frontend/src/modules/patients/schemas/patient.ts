@@ -117,12 +117,17 @@ export const patientSchema = z
     document: z.string().trim().max(50),
     // Paridad con el @PastOrPresent del backend. Sin esto se podía escribir que el paciente nace
     // en 2050: el cliente lo aceptaba y el servidor devolvía un 400. Y la edad DERIVA de esta
-    // fecha (menor→responsable, dentición), así que una fecha futura envenena el resto.
+    // fecha (menor→responsable, dentición), así que una fecha futura envenena el resto. Se lee con la misma regla que
+    // la edad (`parseCalendarDate`): `new Date` aceptaba un 30 de febrero corriéndolo al 1 de marzo, y entonces la
+    // fecha pasaba aquí pero la edad salía vacía y el responsable dejaba de exigirse.
     birthDate: z
       .string()
       .min(1, "La fecha de nacimiento es obligatoria")
-      .refine((v) => !Number.isNaN(new Date(v).getTime()), "Fecha inválida")
-      .refine((v) => new Date(v) <= new Date(), "La fecha no puede estar en el futuro"),
+      .refine((v) => v === "" || parseCalendarDate(v) !== null, "Fecha inválida")
+      .refine((v) => {
+        const date = parseCalendarDate(v);
+        return date === null || date <= new Date();
+      }, "La fecha no puede estar en el futuro"),
     sex: optionalEnum(PatientRequestSex),
     phone: optionalPhone,
     email: z.union([z.email("Correo inválido"), z.literal("")]),
