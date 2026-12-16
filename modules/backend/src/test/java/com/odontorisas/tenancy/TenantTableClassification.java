@@ -118,7 +118,9 @@ public final class TenantTableClassification {
                     "treatment_annulment", "anulaciones de tratamientos",
                     "treatment_plan", "planes de tratamiento del paciente",
                     "treatment_plan_block", "presupuestos de un plan de tratamiento",
-                    "treatment_plan_item", "ítems del presupuesto"),
+                    "treatment_plan_item", "ítems del presupuesto",
+                    "patient_payment", "pagos a cuenta del paciente",
+                    "patient_payment_annulment", "anulaciones de pagos"),
             // 2. Aisladas por identidad: RLS forzada con política por usuario.
             ordered(
                     "memberships", "pertenencia del usuario: se aísla por user_id (y ADMIN de la clínica, V28)",

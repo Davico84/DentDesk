@@ -37,6 +37,8 @@ class ServiceDomainBoundariesTest {
         Map.entry("admission", Set.of("clinicalhistory", "dentalchart", "staff")),
         Map.entry("appointment", Set.of("consultationnote", "patient", "staff")),
         Map.entry("auth", Set.of("organization", "staff")),
+        // add-patient-billing design.md D5: los cargos se leen de la persistencia de treatment, no de su servicio.
+        Map.entry("billing", Set.of("patient")),
         Map.entry("clinicalhistory", Set.of("patient")),
         Map.entry("consultationnote", Set.of("clinicalhistory", "patient", "staff")),
         Map.entry("dentalchart", Set.of("patient")),
