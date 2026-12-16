@@ -30,6 +30,9 @@ export function useBranding(): void {
       return;
     }
 
+    // Anti-leak: el logo y el color de la organización anterior se sueltan ya, no cuando llegue la marca nueva.
+    clear();
+
     // Anti-leak: si la cache es de otra organización, resetea antes de aplicar la nueva.
     const cached = cachedActiveBranding();
     if (cached && cached.organizationId !== organizationId) {
