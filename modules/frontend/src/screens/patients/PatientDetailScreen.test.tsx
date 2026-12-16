@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { Routes, Route } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { renderWithProviders } from "@/test/utils";
@@ -45,5 +45,16 @@ describe("PatientDetailScreen — aviso de teléfono compartido", () => {
     expect(
       screen.queryByText(/este teléfono también está registrado a nombre de otro paciente/i),
     ).not.toBeInTheDocument();
+  });
+});
+
+// add-patient-billing D8: la cuenta es dato administrativo, va con las acciones y no entre los documentos clínicos.
+describe("PatientDetailScreen — cuenta", () => {
+  it("enlaza a la cuenta del paciente, fuera de los documentos clínicos", async () => {
+    renderDetail(BASE_PATIENT);
+
+    expect(await screen.findByRole("link", { name: "Cuenta" })).toHaveAttribute("href", "/patients/1/account");
+    const documents = screen.getByRole("navigation", { name: "Documentos clínicos" });
+    expect(within(documents).queryByRole("link", { name: "Cuenta" })).not.toBeInTheDocument();
   });
 });

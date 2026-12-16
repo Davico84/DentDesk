@@ -6,6 +6,7 @@ export type SectionId =
   | "home"
   | "patients"
   | "appointments"
+  | "cash-register"
   | "branding"
   | "staff"
   | "business-hours"
@@ -32,6 +33,8 @@ export const sections: readonly SectionConfig[] = [
   { id: "patients", path: PATHS.PATIENTS },
   // La agenda: cualquier miembro agenda y gestiona citas (add-appointments).
   { id: "appointments", path: PATHS.APPOINTMENTS },
+  // La caja del día la ve solo el ADMIN; cobrar y ver la cuenta del paciente, cualquier miembro (add-patient-billing).
+  { id: "cash-register", path: PATHS.CASH_REGISTER, roles: ["ADMIN"] },
   { id: "branding", path: PATHS.BRANDING, roles: ["ADMIN"] },
   { id: "staff", path: PATHS.STAFF, roles: ["ADMIN"] },
   { id: "business-hours", path: PATHS.BUSINESS_HOURS, roles: ["ADMIN"] },

@@ -47,7 +47,7 @@ export function useBranding(): void {
         });
         if (theme) ThemeManager.apply(theme);
         else ThemeManager.reset();
-        setBranding(branding.logoUrl ?? null, theme?.contrastWarning ?? false);
+        setBranding(branding.logoUrl ?? null, theme?.contrastWarning ?? false, preset?.brandPrimary ?? null);
         cacheBranding(organizationId, {
           brandPrimary: preset?.brandPrimary,
           brandSecondary: preset?.brandSecondary,

@@ -6,6 +6,8 @@ import { BrandingSettingsScreen } from "@/screens/settings/BrandingSettingsScree
 import { AppointmentsScreen } from "@/screens/appointments/AppointmentsScreen";
 import { BusinessHoursSettingsScreen } from "@/screens/settings/BusinessHoursSettingsScreen";
 import { ProceduresSettingsScreen } from "@/screens/settings/ProceduresSettingsScreen";
+import { CashRegisterScreen } from "@/screens/patient-billing/CashRegisterScreen";
+import { PatientAccountScreen } from "@/screens/patient-billing/PatientAccountScreen";
 import { PatientTreatmentsScreen } from "@/screens/treatments/PatientTreatmentsScreen";
 import { TreatmentPlanBudgetScreen } from "@/screens/treatment-plans/TreatmentPlanBudgetScreen";
 import { TreatmentPlanScreen } from "@/screens/treatment-plans/TreatmentPlanScreen";
@@ -69,8 +71,10 @@ export const appRoutes: RouteObject[] = [
             { path: PATHS.CONSULTATION_NOTES, element: <ConsultationNotesScreen /> },
             { path: PATHS.TREATMENTS, element: <PatientTreatmentsScreen /> },
             { path: PATHS.TREATMENT_PLAN, element: <TreatmentPlanScreen /> },
+            { path: PATHS.PATIENT_ACCOUNT, element: <PatientAccountScreen /> },
           ]),
           section("appointments", [{ path: PATHS.APPOINTMENTS, element: <AppointmentsScreen /> }]),
+          section("cash-register", [{ path: PATHS.CASH_REGISTER, element: <CashRegisterScreen /> }]),
           section("branding", [{ path: PATHS.BRANDING, element: <BrandingSettingsScreen /> }]),
           section("staff", [{ path: PATHS.STAFF, element: <StaffSettingsScreen /> }]),
           section("business-hours", [{ path: PATHS.BUSINESS_HOURS, element: <BusinessHoursSettingsScreen /> }]),
