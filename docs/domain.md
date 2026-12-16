@@ -281,7 +281,7 @@ Lo que el odontólogo **hizo** y cuánto cuesta (`add-treatments`). Solo lo **re
 - `treatment` (FK, a lo sumo una), `reason` (obligatorio), firma fotografiada de quien anula, `annulledAt`
 - Solo anula **quien registró** el tratamiento. El estado `REGISTRADO`/`ANULADO` se **deriva** de que exista la anulación; el anulado sigue visible y no suma al total del paciente.
 
-**Leer tratamientos** exige capacidad clínica en la clínica activa: sin ella, `403` con el motivo, nunca una lista vacía o recortada. La vista para cobrar (procedimiento, fecha, precio) será un recurso administrativo de `patient-billing`.
+**Leer tratamientos** exige capacidad clínica en la clínica activa: sin ella, `403` con el motivo, nunca una lista vacía o recortada. Para cobrar hay un recurso administrativo aparte, el cargo de `patient-billing` (`ADR-0023`).
 
 > **Descartados del bosquejo:** `DentalNote` (la nota clínica es la nota de consulta, `ADR-0020`) y el `status` `PLANNED`/`IN_PROGRESS`/`DONE` (`ADR-0012`). **Pendiente:** `Consent` — el consentimiento informado como **prueba** (`ADR-0016` D6, `ADR-0007`) llega en un change propio y ⚠️ **bloquea el primer paciente real**.
 
@@ -309,16 +309,35 @@ Lo que se **propone** hacer, cuánto cuesta y si el paciente lo aceptó (`add-tr
 
 > 🔒 **En la base** (V35): triggers que solo admiten las transiciones del ciclo y congelan lo presentado y lo cerrado, un constraint trigger diferido que exige el par plan ↔ bloque 1 al commit, y un trigger en `treatment` que garantiza un solo tratamiento sin anular por ítem, del mismo paciente y procedimiento y de un plan aceptado, aun ante inserciones directas simultáneas.
 >
-> **Pendiente:** adendas (`update-treatment-plans`), firma del paciente (con el consentimiento ⚠️), impresión del presupuesto, descuento global y vista de cobro (`patient-billing`), métricas (`dashboard`).
+> **Pendiente:** adendas (`update-treatment-plans`), firma del paciente (con el consentimiento ⚠️), descuento global, métricas (`dashboard`).
 
 ### `images` → **Image**
 Imagen clínica (radiografía/foto) almacenada en S3.
 - `patient` (FK), `treatment` (FK, opcional), `s3Key`, `type` (xray/foto), `uploadedAt`
 
-### `patient-billing` → **Invoice** (+ líneas)
-Cobro/factura asociada a tratamientos/citas.
-- `patient` (FK), líneas (`InvoiceLine`: `concept`, `quantity`, `price`, `treatment` FK **opcional** → Treatment), `total`, `status` (pendiente/pagada)
-- El vínculo `InvoiceLine → Treatment` permite mostrar los **pagos por tratamiento** dentro de la ficha dental.
+### `patient-billing` → **PatientPayment + PatientPaymentAnnulment** (la CUENTA del paciente)
+
+Lo que el paciente le debe y le paga a la clínica (`add-patient-billing`). Dato **administrativo**: lo ve y lo registra cualquier miembro, tenga o no capacidad clínica. No emite comprobantes tributarios.
+
+**Cuenta** (vista derivada, no se guarda)
+- **Cargos**: uno por cada tratamiento realizado, leídos de `Treatment` con una lista cerrada de datos: fecha, nombre y código del procedimiento, precio, nombre de quien firmó y si está anulado (`ADR-0023`). Lo planificado y no realizado no es deuda.
+- **Saldo** = cargos − pagos, sin contar los anulados. Positivo: debe; negativo: saldo a favor.
+
+**PatientPayment** (pago a cuenta: no se imputa a un tratamiento)
+- `patient` (FK), `amount` (mayor que cero), `method` (`CASH`/`YAPE`/`PLIN`/`TRANSFER`/`CARD`), `reference` (opcional)
+- `paidOn` (día de la clínica, lo fija el servidor), `registeredAt`, quién lo registró y su nombre fotografiado
+- `balanceAfter`: el saldo que quedó tras el pago, fijado al registrarlo; es el que dice la constancia siempre
+- `requestId` (único por clínica): reenviar la misma solicitud devuelve el mismo pago, no cobra dos veces
+
+**PatientPaymentAnnulment** (anulación como asiento propio)
+- `payment` (FK, a lo sumo una), `reason` (obligatorio), `annulledOn`, `annulledAt`, quién y su nombre
+- Anula **quien registró** el pago, el mismo día de la clínica, o un `ADMIN` en cualquier momento. El pago anulado sigue visible.
+
+**Solo inserción** (V36), como los tratamientos: ni la aplicación ni el dueño de la base modifican o borran un pago. Las escrituras de un mismo paciente van en serie (bloquean su fila), así `balanceAfter` es exacto.
+
+**Constancia de pago**: PDF generado en el navegador, sin nombrar tratamientos (`ADR-0023` D3); no se guarda. **Caja del día** (solo `ADMIN`): pagos de una fecha y totales por medio, con las anulaciones de pagos de días anteriores aparte.
+
+> **Descartado del bosquejo:** la factura con líneas y estado pendiente/pagada. Tiene forma de comprobante SUNAT, que está fuera del MVP, y duplicaba el precio del tratamiento.
 
 ### `inventory` → **InventoryItem**
 Insumo/stock de la clínica.
@@ -339,7 +358,7 @@ La **ficha dental** es una **vista/pantalla** del frontend (no una entidad nueva
 | **Odontograma** interactivo (FDI, cinco formas de localización, permanente+temporal) | `DentalChartBlock` + `DentalChartFinding` (+ `DentalChartFindingTooth`) | **`dental-chart`** |
 | Registro de **tratamientos** realizados (general, pieza/superficies o rango) | `Treatment` (+ `TreatmentAnnulment`, tarifario `TreatmentProcedure`) | `treatments` |
 | **Notas clínicas** de la atención | `ConsultationNote` | `clinical-history` |
-| **Pagos** del paciente / por tratamiento | `Invoice` + `InvoiceLine → Treatment` | `patient-billing` |
+| **Cuenta** del paciente: cargos, pagos a cuenta y saldo | `Treatment` (cargos) + `PatientPayment` (+ `PatientPaymentAnnulment`) | `patient-billing` |
 | Imágenes (radiografías/fotos) | `Image` | `images` |
 | Historial de citas | `Appointment` | `appointments` |
 
@@ -394,9 +413,8 @@ erDiagram
     DentalChartFinding ||--o{ DentalChartFindingTooth : "abarca (rango)"
     DentalFindingCatalog ||--o{ DentalChartFinding : "clasifica"
     Treatment ||--o| Consent : "requiere (pendiente)"
-    Patient ||--o{ Invoice : "se le factura"
-    Invoice ||--|{ InvoiceLine : "contiene"
-    InvoiceLine }o--o| Treatment : "cobra"
+    Patient ||--o{ PatientPayment : "paga a cuenta"
+    PatientPayment ||--o| PatientPaymentAnnulment : "anulado por"
 
     User {
         Long id PK
@@ -641,19 +659,29 @@ erDiagram
         String s3Key
         String type
     }
-    Invoice {
+    PatientPayment {
         Long id PK
+        Long organizationId FK
         Long patientId FK
-        Decimal total
-        String status
+        Decimal amount
+        String method
+        String reference
+        Date paidOn
+        Instant registeredAt
+        Long registeredByUserId FK
+        String registeredByName "fotografiado"
+        Decimal balanceAfter "fijado al pagar"
+        Uuid requestId "UK por clínica"
     }
-    InvoiceLine {
+    PatientPaymentAnnulment {
         Long id PK
-        Long invoiceId FK
-        Long treatmentId FK
-        String concept
-        Int quantity
-        Decimal price
+        Long organizationId FK
+        Long paymentId FK "UK"
+        String reason
+        Date annulledOn
+        Instant annulledAt
+        Long annulledByUserId FK
+        String annulledByName "fotografiado"
     }
     InventoryItem {
         Long id PK

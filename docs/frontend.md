@@ -87,9 +87,12 @@ Las dependencias entre `src/modules/*` están **declaradas en un mapa único**, 
 |---|---|
 | `appointments` | `patients`, `staff` |
 | `auth` | `staff` |
-| `clinical-history` | `appointments`, `dental-chart`, `patients`, `staff` |
+| `clinical-history` | `appointments`, `dental-chart`, `patients`, `staff`, `treatments` |
 | `dental-chart` | `staff` |
 | `home` | `patients` |
+| `patient-billing` | `patients`, `treatments` |
+| `treatment-plans` | `patients`, `staff`, `treatments` |
+| `treatments` | `patients`, `staff` |
 | `core`, `branding`, `patients`, `staff` | ningún módulo de negocio |
 
 - **Una arista nueva = una línea en el mapa**, justificada en el PR. El mapa no impide dependencias: impide que **entren sin que nadie las vea**. Si la arista pide algo que no conoce el dominio, probablemente va a `core` (§4.1: *"¿lo usaría otra capacidad?"*).
