@@ -70,6 +70,8 @@ describe("El listado conserva la búsqueda al volver", () => {
     await screen.findByText("Ada Lovelace");
 
     await user.type(searchBox(), "Lucía");
+    // La búsqueda se aplica con retraso y el paginador se desmonta mientras carga: hacer clic antes caería en el viejo.
+    await waitFor(() => expect(listRequests.at(-1)?.get("query")).toBe("Lucía"));
     await user.click(await screen.findByRole("button", { name: "Siguiente" }));
     await waitFor(() => expect(router.state.location.search).toBe("?q=Luc%C3%ADa&pagina=2"));
 
