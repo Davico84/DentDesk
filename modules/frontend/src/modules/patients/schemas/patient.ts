@@ -5,6 +5,7 @@ import {
   PatientRequestSex,
 } from "@/modules/core/services/generated/model";
 import type { PatientRequest, PatientResponse } from "@/modules/core/services/generated/model";
+import { clinicToday } from "@/modules/core/utils/clinicDate";
 
 /** Mayoría de edad, en paridad con el backend (`common/Ages`, design.md D2). */
 const ADULT_AGE = 18;
@@ -22,17 +23,15 @@ export function parseCalendarDate(value: string): Date | null {
 }
 
 /**
- * Años cumplidos hoy a partir de la fecha de nacimiento (`YYYY-MM-DD`); cadena vacía o inválida → `null`. Es la única
+ * Años cumplidos hoy **en la clínica** (no en la zona del navegador) a partir de la fecha de nacimiento (`YYYY-MM-DD`); cadena vacía o inválida → `null`. Es la única
  * regla de edad del frontend: la usan la minoría, la edad legible y el presupuesto impreso.
  */
 export function ageInYears(birthDate: string): number | null {
   const born = parseCalendarDate(birthDate);
   if (!born) return null;
-  const now = new Date();
-  let age = now.getFullYear() - born.getFullYear();
-  const m = now.getMonth() - born.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < born.getDate())) age--;
-  return age;
+  const [year, month, day] = clinicToday().split("-").map(Number);
+  const beforeBirthday = month - 1 < born.getMonth() || (month - 1 === born.getMonth() && day < born.getDate());
+  return year - born.getFullYear() - (beforeBirthday ? 1 : 0);
 }
 
 /** Minoría derivada de la fecha de nacimiento (`YYYY-MM-DD`). Cadena vacía o inválida → false. */
