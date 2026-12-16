@@ -1,6 +1,6 @@
 # ADR-0023: Para cobrar, el tratamiento se proyecta sin datos clínicos
 
-- **Estado:** Aceptado (decisión); **pendiente de implementar** en `add-patient-billing`
+- **Estado:** Implementado (2026-12-13) en `add-patient-billing`
 - **Fecha:** 2026-12-11
 - **Decisores:** David Velarde Alvarado
 - **Relacionado:** acota [`ADR-0016`](0016-responsabilidad-clinica.md) **D2** y **D3** · [`ADR-0021`](0021-limites-entre-modulos.md) (límites entre módulos)
@@ -22,7 +22,7 @@ La consulta selecciona únicamente esas columnas. No se carga el tratamiento par
 
 ### D3 — Lo que sale de la clínica no nombra tratamientos
 
-Ni el recibo ni el mensaje que lo acompaña mencionan procedimientos: viajan a un teléfono que puede ser compartido.
+Ni la constancia ni el mensaje que la acompaña mencionan procedimientos: viajan a un teléfono que puede ser compartido.
 
 ## Consecuencias
 

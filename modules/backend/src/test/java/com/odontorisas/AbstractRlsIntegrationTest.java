@@ -68,6 +68,10 @@ public abstract class AbstractRlsIntegrationTest extends AbstractIntegrationTest
             // Plan y presupuesto (V35, add-treatment-plans design.md D2): se anulan, no se borran.
             s.execute("DO $$ BEGIN IF to_regclass('public.treatment_plan') IS NOT NULL THEN "
                 + "REVOKE DELETE ON treatment_plan, treatment_plan_block FROM " + APP_USER + "; END IF; END $$");
+            // Pagos y anulaciones (V36, add-patient-billing design.md D1): solo inserción.
+            s.execute("DO $$ BEGIN IF to_regclass('public.patient_payment') IS NOT NULL THEN "
+                + "REVOKE UPDATE, DELETE ON patient_payment, patient_payment_annulment FROM " + APP_USER
+                + "; END IF; END $$");
         }
     }
 }

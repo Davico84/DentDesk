@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ClipboardCheck, ClipboardList, NotebookPen, Pencil, Smile, Stethoscope, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, ClipboardList, NotebookPen, Pencil, Smile, Stethoscope, Users, Wallet } from "lucide-react";
 import { Button } from "@/modules/core/ui/button";
 import { cn } from "@/modules/core/utils/cn";
 import { buttonVariants } from "@/modules/core/ui/button-variants";
@@ -11,6 +11,7 @@ import {
   clinicalHistoryPath,
   consultationNotesPath,
   dentalChartPath,
+  patientAccountPath,
   patientEditPath,
   treatmentPlanPath,
   treatmentsPath,
@@ -106,6 +107,10 @@ export function PatientDetail() {
             </Link>
           </nav>
           <div className="flex flex-wrap items-center gap-2">
+            <Link to={patientAccountPath(id)} className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Wallet className="mr-2 size-4" />
+              Cuenta
+            </Link>
             <Link to={patientEditPath(id)} className={buttonVariants({ variant: "ghost", size: "lg" })}>
               <Pencil className="mr-2 size-4" />
               Editar

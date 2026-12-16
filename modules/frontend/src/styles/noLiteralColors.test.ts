@@ -14,6 +14,7 @@ const SRC = join(import.meta.dirname, "..");
 const EXCEPTIONS: Record<string, string> = {
   "modules/dental-chart/utils/findingColor.ts": "rojo y azul normativos de NTS 188 (5.12/5.13): no cambian con el tema",
   "modules/dental-chart/utils/chartPalette.ts": "el odontograma se dibuja como papel, igual en claro y en oscuro",
+  "modules/patient-billing/utils/receiptPalette.ts": "la constancia en PDF es papel y no lee los tokens de globals.css",
   "modules/branding/presets.ts": "los colores de marca de cada preset son datos, no estilo",
   "modules/core/theme/deriveTheme.ts": "genera los tokens del tema de cada clínica a partir de su color de marca",
 };

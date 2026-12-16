@@ -1,17 +1,5 @@
 import type { ClinicalCapacityResponse, ClinicalCapacityResponseState } from "@/modules/core/services/generated/model";
-
-/**
- * "26 oct 2026" a partir de una fecha calendario (`YYYY-MM-DD`). Se formatea en UTC a propósito: la fecha
- * no tiene hora, y leerla en la zona del navegador la correría un día hacia atrás en América.
- */
-export function calendarDateLabel(date: string | null | undefined): string {
-  if (!date) return "";
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
-    parsed,
-  );
-}
+import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
 
 /** Etiqueta corta del estado, para una píldora (Personal, la propia pantalla). */
 export const CAPACITY_LABEL: Record<ClinicalCapacityResponseState, string> = {

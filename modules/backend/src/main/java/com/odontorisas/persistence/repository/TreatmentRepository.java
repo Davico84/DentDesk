@@ -2,6 +2,8 @@ package com.odontorisas.persistence.repository;
 
 import com.odontorisas.persistence.entity.Treatment;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -25,4 +27,14 @@ public interface TreatmentRepository extends JpaRepository<Treatment, Long> {
 
     /** Una nota con tratamientos enlazados no está vacía: no se descarta (la FK de V34 tampoco lo permitiría). */
     long countByConsultationNoteId(Long noteId);
+
+    /**
+     * Cargos de la cuenta del paciente: proyección administrativa, sin datos clínicos (ADR-0023 D2). La ve todo el
+     * personal, así que no debe seleccionar ninguna columna más.
+     */
+    @Query("select new com.odontorisas.persistence.repository.PatientCharge(t.performedOn, t.procedureName, "
+        + "t.procedureCode, t.price, t.signature.fullName, case when a.id is null then false else true end) "
+        + "from Treatment t left join TreatmentAnnulment a on a.treatmentId = t.id "
+        + "where t.patientId = :patientId order by t.performedOn desc, t.id desc")
+    List<PatientCharge> findChargesByPatientId(@Param("patientId") Long patientId);
 }

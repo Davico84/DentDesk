@@ -21,6 +21,9 @@ describe("sections — una sola fuente de verdad (add-app-shell)", () => {
     // add-treatments: el tarifario lo edita solo el ADMIN.
     expect(canAccess(sectionById("procedures"), "MEMBER")).toBe(false);
     expect(canAccess(sectionById("procedures"), "ADMIN")).toBe(true);
+    // add-patient-billing: la caja del día la ve solo el ADMIN.
+    expect(canAccess(sectionById("cash-register"), "MEMBER")).toBe(false);
+    expect(canAccess(sectionById("cash-register"), "ADMIN")).toBe(true);
   });
 
   it("los roles salen del contrato: uno mal escrito no compila", () => {
@@ -36,6 +39,7 @@ describe("sections — una sola fuente de verdad (add-app-shell)", () => {
       ["Inicio", "/"],
       ["Pacientes", "/patients"],
       ["Agenda", "/appointments"],
+      ["Caja", "/cash-register"],
       ["Marca", "/settings/branding"],
       ["Personal", "/settings/staff"],
       ["Horario de atención", "/settings/business-hours"],

@@ -30,6 +30,9 @@ export function useBranding(): void {
       return;
     }
 
+    // Anti-leak: el logo y el color de la organización anterior se sueltan ya, no cuando llegue la marca nueva.
+    clear();
+
     // Anti-leak: si la cache es de otra organización, resetea antes de aplicar la nueva.
     const cached = cachedActiveBranding();
     if (cached && cached.organizationId !== organizationId) {
@@ -47,7 +50,7 @@ export function useBranding(): void {
         });
         if (theme) ThemeManager.apply(theme);
         else ThemeManager.reset();
-        setBranding(branding.logoUrl ?? null, theme?.contrastWarning ?? false);
+        setBranding(branding.logoUrl ?? null, theme?.contrastWarning ?? false, preset?.brandPrimary ?? null);
         cacheBranding(organizationId, {
           brandPrimary: preset?.brandPrimary,
           brandSecondary: preset?.brandSecondary,

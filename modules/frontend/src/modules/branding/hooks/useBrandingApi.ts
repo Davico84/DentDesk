@@ -32,7 +32,7 @@ export function useUpdateBranding() {
       });
       if (theme) ThemeManager.apply(theme);
       else ThemeManager.reset();
-      setBranding(branding.logoUrl ?? null, theme?.contrastWarning ?? false);
+      setBranding(branding.logoUrl ?? null, theme?.contrastWarning ?? false, preset?.brandPrimary ?? null);
       if (organizationId != null) {
         cacheBranding(organizationId, {
           brandPrimary: preset?.brandPrimary,

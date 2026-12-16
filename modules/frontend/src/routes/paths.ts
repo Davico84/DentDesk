@@ -14,6 +14,8 @@ export const PATHS = {
   PROCEDURES: "/settings/procedures",
   /** La agenda semanal. Acepta `?patientId&date` para abrir el formulario de agendar precargado. */
   APPOINTMENTS: "/appointments",
+  /** Pagos del día de la clínica (solo ADMIN). */
+  CASH_REGISTER: "/cash-register",
   PATIENTS: "/patients",
   PATIENT_NEW: "/patients/new",
   PATIENT_DETAIL: "/patients/:id",
@@ -22,6 +24,8 @@ export const PATHS = {
   DENTAL_CHART: "/patients/:id/dental-chart",
   CONSULTATION_NOTES: "/patients/:id/consultations",
   TREATMENTS: "/patients/:id/treatments",
+  /** Cargos, pagos y saldo del paciente: dato administrativo (add-patient-billing). */
+  PATIENT_ACCOUNT: "/patients/:id/account",
   TREATMENT_PLAN: "/patients/:id/treatment-plan",
   /** Documento del presupuesto para imprimir: fuera del shell (update-treatment-plans-printable-budget D1). */
   TREATMENT_PLAN_BUDGET: "/patients/:id/treatment-plan/:planId/budget",
@@ -51,6 +55,8 @@ export const scheduleAppointmentPath = (patientId: number, date: string) =>
 export const consultationNotesPath = (id: number) => `/patients/${id}/consultations`;
 /** Construye la ruta de los tratamientos realizados de un paciente. */
 export const treatmentsPath = (id: number) => `/patients/${id}/treatments`;
+/** Construye la ruta de la cuenta de un paciente. */
+export const patientAccountPath = (id: number) => `/patients/${id}/account`;
 /** Construye la ruta del plan de tratamiento de un paciente. */
 export const treatmentPlanPath = (id: number) => `/patients/${id}/treatment-plan`;
 

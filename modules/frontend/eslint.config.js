@@ -24,6 +24,7 @@ export const ALLOWED = {
   core: [],
   "dental-chart": ["staff"],
   home: ["patients"],
+  "patient-billing": ["patients", "treatments"],
   patients: [],
   staff: [],
   "treatment-plans": ["patients", "staff", "treatments"],

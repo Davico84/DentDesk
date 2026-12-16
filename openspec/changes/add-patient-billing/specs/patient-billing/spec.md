@@ -1,6 +1,6 @@
 ## Purpose
 
-Lo que el paciente le debe y le paga a la clínica: su cuenta con cargos, pagos y saldo, el recibo de cada pago y la
+Lo que el paciente le debe y le paga a la clínica: su cuenta con cargos, pagos y saldo, la constancia de cada pago y la
 caja del día. Los cargos salen de `treatments`; no emite comprobantes tributarios, y lo que la clínica paga por usar el
 producto es `subscriptions`.
 
@@ -179,36 +179,41 @@ datos SHALL rechazar su modificación o borrado aun por una conexión directa.
 - **WHEN** una conexión con el rol de la aplicación o con el dueño de la base intenta cambiar o borrar un pago o una anulación
 - **THEN** la base de datos rechaza la operación y la fila no cambia
 
-### Requirement: Recibo del pago en PDF
+### Requirement: Constancia del pago en PDF
 
-El sistema SHALL generar para cada pago un recibo en PDF con el nombre de la clínica, el paciente, el número, la fecha, el
-monto, el medio, la referencia si la hay, el saldo que quedó tras ese pago y la aclaración de que no es un comprobante
-de pago tributario. SHALL decir "Pago a cuenta" y SHALL NOT mencionar tratamientos. El de un pago anulado SHALL decir
-"ANULADO".
+El sistema SHALL generar para cada pago una "Constancia de pago" en PDF con el nombre y el color de la clínica, el
+paciente, el número, la fecha, el monto en cifras y en letras, el medio, la referencia si la hay, quién registró el pago
+y el saldo que quedó tras ese pago. SHALL aclarar que es interna y no reemplaza la boleta, factura o recibo por
+honorarios electrónico. SHALL decir "Pago a cuenta" y SHALL NOT mencionar tratamientos. La de un pago anulado SHALL
+decir "ANULADO".
 
-#### Scenario: Recibo de un pago
-- **WHEN** un miembro abre el recibo de un pago de S/ 200.00 por Yape tras el que el paciente quedó debiendo S/ 40.00
-- **THEN** el PDF muestra la clínica, el paciente, el número, la fecha, S/ 200.00, "Yape", "Pago a cuenta", el saldo S/ 40.00 y "No es un comprobante de pago tributario"
+#### Scenario: Constancia de un pago
+- **WHEN** un miembro abre la constancia de un pago de S/ 200.00 por Yape tras el que el paciente quedó debiendo S/ 40.00
+- **THEN** el PDF muestra la clínica, el paciente, el número, la fecha, S/ 200.00, "doscientos con 00/100 soles", "Yape", quién lo registró, "Pago a cuenta", el saldo S/ 40.00 y que no reemplaza el comprobante electrónico
 
 #### Scenario: Sin tratamientos
-- **WHEN** se genera el recibo de un paciente con una endodoncia realizada ese día
+- **WHEN** se genera la constancia de un paciente con una endodoncia realizada ese día
 - **THEN** el PDF no nombra ningún procedimiento
 
 #### Scenario: El saldo no cambia al volver a emitirlo
-- **WHEN** después del pago se registran más tratamientos y pagos, y se vuelve a abrir el recibo
-- **THEN** el recibo muestra el mismo saldo que la primera vez
+- **WHEN** después del pago se registran más tratamientos y pagos, y se vuelve a abrir la constancia
+- **THEN** la constancia muestra el mismo saldo que la primera vez
 
 #### Scenario: Pago anulado
-- **WHEN** se abre el recibo de un pago anulado
+- **WHEN** se abre la constancia de un pago anulado
 - **THEN** el PDF dice "ANULADO" de forma visible
 
 #### Scenario: Logo de la clínica
 - **WHEN** la clínica tiene logo y se puede cargar
-- **THEN** el recibo lo muestra; si no tiene o no se puede cargar, el recibo sale solo con el nombre
+- **THEN** la constancia lo muestra; si no tiene o no se puede cargar, sale con la inicial y el nombre
 
-### Requirement: Entregar el recibo por WhatsApp
+#### Scenario: Clínica sin marca elegida
+- **WHEN** la clínica no eligió marca
+- **THEN** la constancia usa el color del producto
 
-El sistema SHALL permitir descargar el recibo, compartirlo como archivo si el dispositivo lo admite y abrir el chat de
+### Requirement: Entregar la constancia por WhatsApp
+
+El sistema SHALL permitir descargar la constancia, compartirla como archivo si el dispositivo lo admite y abrir el chat de
 WhatsApp del paciente, o de su responsable si es menor, con un texto que no nombre tratamientos ni montos. Sin un
 teléfono utilizable con código de país SHALL NOT ofrecer abrir el chat. El sistema no envía nada por su cuenta.
 
@@ -218,7 +223,7 @@ teléfono utilizable con código de país SHALL NOT ofrecer abrir el chat. El si
 
 #### Scenario: Compartir cancelado
 - **WHEN** el miembro cierra el menú de compartir sin elegir
-- **THEN** el recibo sigue abierto y no se muestra ningún error
+- **THEN** la constancia sigue abierta y no se muestra ningún error
 
 #### Scenario: Dispositivo que no comparte archivos
 - **WHEN** el dispositivo no admite compartir archivos
@@ -234,7 +239,7 @@ teléfono utilizable con código de país SHALL NOT ofrecer abrir el chat. El si
 
 #### Scenario: Sin teléfono utilizable
 - **WHEN** quien debe recibirlo no tiene teléfono o el suyo no lleva código de país
-- **THEN** no se ofrece "Abrir WhatsApp" y el recibo se puede descargar
+- **THEN** no se ofrece "Abrir WhatsApp" y la constancia se puede descargar
 
 ### Requirement: Caja del día
 
