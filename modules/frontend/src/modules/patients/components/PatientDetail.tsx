@@ -75,6 +75,8 @@ export function PatientDetail() {
     Foco al cerrar la confirmación (design D4). Radix solo lo devuelve a un `DialogTrigger`, y "Dar de baja" abre el
     diálogo con un `onClick`: sin esto el foco cae al `body`. Al cancelar vuelve a "Dar de baja"; tras una baja
     exitosa ese botón desaparece, así que se marca aquí y, cuando la ficha ya llega dada de baja, se enfoca "Reactivar".
+    La marca vive solo dentro de un ciclo de baja: se limpia al volver a abrir la confirmación o al reactivar, así una
+    baja que el servidor no llegó a reflejar no roba el foco más tarde.
   */
   const justDeactivated = useRef(false);
   const deactivateRef = useRef<HTMLButtonElement>(null);
@@ -117,17 +119,29 @@ export function PatientDetail() {
             to={patientEditPath(id)}
             className={buttonVariants({ variant: inactive ? "outline" : "default", size: "lg" })}
           >
-            <Pencil className="size-4" />
+            <Pencil aria-hidden="true" className="size-4" />
             Editar
           </Link>
           {inactive ? (
-            <Button ref={reactivateRef} size="lg" disabled={reactivate.isPending} onClick={() => reactivate.mutate(id)}>
-              <UserCheck className="size-4" />
+            <Button ref={reactivateRef} size="lg" disabled={reactivate.isPending} onClick={() => {
+                justDeactivated.current = false;
+                reactivate.mutate(id);
+              }}
+            >
+              <UserCheck aria-hidden="true" className="size-4" />
               Reactivar
             </Button>
           ) : (
-            <Button ref={deactivateRef} variant="outline" size="lg" onClick={() => setConfirmingBaja(true)}>
-              <UserX className="size-4" />
+            <Button
+              ref={deactivateRef}
+              variant="outline"
+              size="lg"
+              onClick={() => {
+                justDeactivated.current = false;
+                setConfirmingBaja(true);
+              }}
+            >
+              <UserX aria-hidden="true" className="size-4" />
               Dar de baja
             </Button>
           )}
@@ -147,7 +161,7 @@ export function PatientDetail() {
                 "h-auto min-h-11 whitespace-normal px-3 py-2.5 text-center",
               )}
             >
-              <Icon className="size-4 shrink-0" />
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
               {label}
             </Link>
           ))}
@@ -179,7 +193,7 @@ export function PatientDetail() {
         */}
         {patient.phoneSharedWithOtherPatients ? (
           <div className="flex items-center gap-3 rounded-2xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-            <Users className="size-4 shrink-0" />
+            <Users aria-hidden="true" className="size-4 shrink-0" />
             <span>Este teléfono también está registrado a nombre de otro paciente de la clínica.</span>
           </div>
         ) : null}

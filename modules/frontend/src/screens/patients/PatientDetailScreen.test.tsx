@@ -96,7 +96,10 @@ describe("PatientDetailScreen — módulos y migas", () => {
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(MODULES.map(([label]) => label));
     for (const [label, href] of MODULES) {
-      expect(within(nav).getByRole("link", { name: label })).toHaveAttribute("href", href);
+      const link = within(nav).getByRole("link", { name: label });
+      expect(link).toHaveAttribute("href", href);
+      // Cada módulo lleva su ícono, decorativo: el nombre ya lo dice.
+      expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     }
   });
 
@@ -154,7 +157,9 @@ describe("PatientDetailScreen — acciones", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Dar de baja" }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    const [message] = vi.mocked(toast.error).mock.calls[0];
+    expect(typeof message === "string" && message.trim().length > 0).toBe(true);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     const confirm = within(dialog).getByRole("button", { name: "Dar de baja" });
     await waitFor(() => expect(confirm).toBeEnabled());
@@ -168,6 +173,29 @@ describe("PatientDetailScreen — acciones", () => {
     expect(await screen.findByRole("button", { name: "Reactivar" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Editar" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Dar de baja" })).not.toBeInTheDocument();
+  });
+
+  it("si el servidor confirma la baja pero la ficha sigue activa, la siguiente cancelación devuelve el foco igual", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/patients/1", () => HttpResponse.json(BASE_PATIENT)),
+      http.post("*/patients/1/deactivate", () => new HttpResponse(null, { status: 204 })),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/patients/:id" element={<PatientDetailScreen />} />
+      </Routes>,
+      { initialEntries: ["/patients/1"] },
+    );
+    const trigger = await screen.findByRole("button", { name: "Dar de baja" });
+
+    await user.click(trigger);
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Dar de baja" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await user.click(trigger);
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it("tras confirmar la baja aparece Reactivar, con el foco en él", async () => {
