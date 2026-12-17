@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "./button";
 import {
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   onConfirm,
   destructive = false,
   pending = false,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,10 +43,15 @@ export function ConfirmDialog({
   /** Usa el color semántico de peligro para la acción (destructivo e irreversible). */
   destructive?: boolean;
   pending?: boolean;
+  /**
+   * A dónde va el foco al cerrar. Por defecto Radix lo devuelve a quien abrió el diálogo; si ese elemento ya no
+   * existe (p. ej. "Dar de baja" tras una baja exitosa), quien llama puede `preventDefault()` y enfocar otro.
+   */
+  onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

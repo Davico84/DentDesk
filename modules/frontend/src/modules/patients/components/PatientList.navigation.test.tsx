@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -102,7 +102,7 @@ describe("El listado conserva la búsqueda al volver", () => {
     await act(() => router.navigate("/patients/1"));
     await act(() => router.navigate("/patients/1/clinical-history"));
     await act(() => router.navigate("/patients/1"));
-    await user.click(await screen.findByRole("link", { name: "Volver al listado" }));
+    await user.click(within(await screen.findByRole("navigation", { name: "Ubicación" })).getByRole("link", { name: "Pacientes" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/patients"));
     expect(router.state.location.search).toBe("?q=Ada&pagina=2&inactivos=1");
@@ -114,7 +114,7 @@ describe("El listado conserva la búsqueda al volver", () => {
   it("sin listado previo en la pestaña, volver lleva al listado sin filtros", async () => {
     const user = userEvent.setup();
     const router = renderAt("/patients/1");
-    await user.click(await screen.findByRole("link", { name: "Volver al listado" }));
+    await user.click(within(await screen.findByRole("navigation", { name: "Ubicación" })).getByRole("link", { name: "Pacientes" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/patients"));
     expect(router.state.location.search).toBe("");
   });
