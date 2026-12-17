@@ -7,7 +7,7 @@ import { buttonVariants } from "@/modules/core/ui/button-variants";
 import { ConfirmDialog } from "@/modules/core/ui/confirm-dialog";
 import type { TreatmentPlanItemResponse, TreatmentPlanResponse } from "@/modules/core/services/generated/model";
 import { getUserFriendlyError } from "@/modules/core/utils/apiError";
-import { calendarDateLabel } from "@/modules/staff/utils/clinicalCapacityDisplay";
+import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
 import { RegisterTreatmentDialog } from "@/modules/treatments/components/RegisterTreatmentDialog";
 import type { LocationKind } from "@/modules/treatments/schemas/treatment";
 import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";

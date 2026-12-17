@@ -291,6 +291,10 @@ en la clínica activa, y SHALL denegar el acceso a quien no la tiene, con el mot
 - **WHEN** un odontólogo habilitado de la clínica A pide un tratamiento o los tratamientos de un paciente de la clínica B
 - **THEN** el sistema responde que no existe
 
+#### Scenario: Cargos en la cuenta del paciente
+- **WHEN** un miembro sin capacidad clínica consulta la cuenta de un paciente (`patient-billing`)
+- **THEN** ve los cargos sin datos clínicos, y los tratamientos le siguen siendo denegados
+
 ### Requirement: Tratamiento realizado desde un ítem del plan
 
 Un tratamiento SHALL poder registrarse enlazado a un ítem pendiente de un plan `ACEPTADO` del mismo paciente, con el

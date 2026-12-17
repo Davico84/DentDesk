@@ -1,6 +1,6 @@
 import type { TreatmentResponse } from "@/modules/core/services/generated/model";
 import { Button } from "@/modules/core/ui/button";
-import { calendarDateLabel } from "@/modules/staff/utils/clinicalCapacityDisplay";
+import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
 import { formatPen, locationLabel } from "../utils/treatmentDisplay";
 
 /**

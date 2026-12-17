@@ -63,6 +63,8 @@ Un usuario sin rol clínico que pide un recurso clínico recibe un **rechazo exp
 - Cada campo nuevo hay que acordarse de filtrarlo. Es el modo de falla que este proyecto ya conoce: una regla que solo funciona si alguien la recuerda **termina no funcionando**.
 - El rechazo es **testeable de una sola forma**; el filtrado exige un test por campo.
 
+> 🔗 **Acotado por [`ADR-0023`](0023-proyeccion-administrativa-del-tratamiento.md)**: para **cobrar**, de un tratamiento se muestra a todo el personal una lista cerrada de datos (fecha, procedimiento, precio, firmante, si está anulado). Es un recurso administrativo aparte; el tratamiento se sigue denegando entero.
+
 La recepción **no necesita** una historia clínica parcial: necesita la ficha administrativa, que es un recurso distinto y sigue accesible.
 
 ### D4 — Auditoría de acceso clínico: qué se registra, y que **bloquea**
