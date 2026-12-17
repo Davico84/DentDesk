@@ -78,16 +78,17 @@ de lo que desordenaba la cabecera, y la ponía junto a "Dar de baja".
 Foco (el menú "⋯" de la versión anterior de este change queda descartado: el prototipo mantiene las acciones
 visibles):
 
-- **Cancelar o Escape:** la confirmación se abre desde "Dar de baja", que sigue existiendo, y Radix le devuelve el
-  foco al cerrar. Para eso "Dar de baja" **no** se deshabilita mientras la baja está en curso (hoy lleva
-  `disabled={deactivate.isPending}`): el diálogo modal ya impide pulsarlo, y un botón deshabilitado no puede recibir
-  el foco de vuelta.
+- **Cancelar o Escape:** Radix solo devuelve el foco a un `DialogTrigger`; la confirmación se abre con un `onClick`,
+  así que sin ayuda el foco cae al `body` (pasa hoy también en Personal; corregido al aplicar, el test lo mostró).
+  `ConfirmDialog` gana una prop opcional `onCloseAutoFocus` que pasa tal cual a su `DialogContent`; la ficha la usa
+  para evitar el foco por defecto y enfocar "Dar de baja" por `ref`. Para eso "Dar de baja" **no** se deshabilita
+  mientras la baja está en curso (hoy lleva `disabled={deactivate.isPending}`): el diálogo modal ya impide pulsarlo,
+  y un botón deshabilitado no puede recibir el foco de vuelta.
 - **Error:** la confirmación no se cierra, así que el foco sigue dentro de ella (en su botón de confirmar, que vuelve
   a habilitarse al terminar la mutación).
-- **Éxito:** "Dar de baja" desaparece (lo reemplaza "Reactivar") y Radix no tiene a dónde devolver el foco, que cae
-  al `body`. `ConfirmDialog` gana una prop opcional `onCloseAutoFocus` que pasa tal cual a su `DialogContent`; la
-  ficha la usa para evitar el foco por defecto y enfocar "Reactivar" (por `ref`) cuando la baja acaba de
-  completarse. Los usos actuales de `ConfirmDialog` no cambian.
+- **Éxito:** "Dar de baja" desaparece (lo reemplaza "Reactivar"); con la misma prop, la ficha no enfoca nada al
+  cerrar y, cuando la ficha llega dada de baja, enfoca "Reactivar" por `ref`. Los usos actuales de `ConfirmDialog`
+  no cambian.
 
 **Falla de la baja:** `useDeactivatePatient` ya muestra el error con `toast.error`, y la confirmación se cierra solo
 en `onSuccess`; con la falla queda abierta, `pending` vuelve a `false` y el paciente sigue activo. No hay código
