@@ -16,6 +16,13 @@ import java.util.UUID;
  */
 public final class ClinicalSignerFixtures {
 
+    /**
+     * "Hoy" en Perú como expresión SQL, la fecha con la que {@code ClinicalCapacityService} evalúa la
+     * vigencia. {@code current_date} no sirve: usa la zona de la sesión (UTC en CI) y entre las 00:00 y las
+     * 05:00 UTC va un día adelante de Lima, así que una credencial "vencida ayer" seguiría vigente.
+     */
+    public static final String TODAY_IN_PERU_SQL = "(now() AT TIME ZONE 'America/Lima')::date";
+
     private ClinicalSignerFixtures() {
     }
 
@@ -70,8 +77,8 @@ public final class ClinicalSignerFixtures {
                 + organizationId + ", 'MEMBER', 'ACTIVE' WHERE NOT EXISTS (SELECT 1 FROM memberships WHERE user_id = "
                 + userId + " AND organization_id = " + organizationId + ")");
             s.execute("INSERT INTO professional_credential (user_id, cop_number, licensed_until, sworn_at) VALUES ("
-                + userId + ", '" + uniqueCop() + "', current_date + 365, now()) "
-                + "ON CONFLICT (user_id) DO UPDATE SET licensed_until = current_date + 365");
+                + userId + ", '" + uniqueCop() + "', " + TODAY_IN_PERU_SQL + " + 365, now()) "
+                + "ON CONFLICT (user_id) DO UPDATE SET licensed_until = " + TODAY_IN_PERU_SQL + " + 365");
         }
     }
 }
