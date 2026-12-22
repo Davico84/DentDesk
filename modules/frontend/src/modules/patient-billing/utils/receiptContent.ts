@@ -1,6 +1,6 @@
 import type { PaymentResponse } from "@/modules/core/services/generated/model";
 import { longCalendarDateLabel } from "@/modules/core/utils/dateLabel";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { amountInWords } from "./amountInWords";
 import { describeBalance, methodDetail } from "./billingDisplay";
 

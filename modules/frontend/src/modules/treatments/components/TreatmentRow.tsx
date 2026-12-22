@@ -1,7 +1,8 @@
 import type { TreatmentResponse } from "@/modules/core/services/generated/model";
 import { Button } from "@/modules/core/ui/button";
 import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
-import { formatPen, locationLabel } from "../utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
+import { locationLabel } from "../utils/treatmentDisplay";
 
 /**
  * Un tratamiento realizado: procedimiento, ubicación, fecha, precio y firmante. Anulado: tachado, con su motivo, y

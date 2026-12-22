@@ -13,7 +13,7 @@ import {
 import { TextareaField } from "@/modules/core/ui/form-field";
 import type { PaymentResponse } from "@/modules/core/services/generated/model";
 import { applyServerFieldErrors, getFieldErrors, getUserFriendlyError } from "@/modules/core/utils/apiError";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { useAnnulPayment } from "../hooks/usePatientBillingApi";
 import { annulPaymentSchema, type AnnulPaymentValues } from "../schemas/payment";
 import { methodDetail } from "../utils/billingDisplay";

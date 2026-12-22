@@ -15,7 +15,7 @@ import { FormField, SelectField } from "@/modules/core/ui/form-field";
 import type { PaymentResponse, RegisterPaymentRequestMethod } from "@/modules/core/services/generated/model";
 import { applyServerFieldErrors, getApiProblem, getFieldErrors, getUserFriendlyError } from "@/modules/core/utils/apiError";
 import { randomUuid } from "@/modules/core/utils/randomUuid";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { useRegisterPayment } from "../hooks/usePatientBillingApi";
 import { parseAmount, registerPaymentSchema, type RegisterPaymentValues } from "../schemas/payment";
 import { balanceAfterPayment, methodOptions } from "../utils/billingDisplay";

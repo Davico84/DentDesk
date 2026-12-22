@@ -5,6 +5,7 @@ import { useSessionStore } from "@/store/useSessionStore";
 import { useSidebarStore } from "@/store/useSidebarStore";
 import { useLogout } from "@/modules/auth/hooks/useAuth";
 import { OrgLogo } from "@/modules/branding/components/OrgLogo";
+import { SubscriptionBanner } from "@/modules/subscriptions/components/SubscriptionBanner";
 import { DESKTOP_QUERY, useMediaQuery } from "@/modules/core/hooks/useMediaQuery";
 import { navItemsFor } from "@/modules/core/components/shell/navItems";
 import { Sidebar } from "@/modules/core/components/shell/Sidebar";
@@ -63,6 +64,7 @@ export function AppLayout() {
             mobileNavOpen={mobileNavOpen}
             onOpenMobileNav={() => setMobileNavOpen(true)}
           />
+          <SubscriptionBanner isAdmin={user.role === "ADMIN"} />
           <main className="flex-1">
             <Outlet />
           </main>

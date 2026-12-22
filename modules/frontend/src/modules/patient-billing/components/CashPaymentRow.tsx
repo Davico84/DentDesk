@@ -3,7 +3,7 @@ import { StatusBadge } from "@/modules/core/components/StatusBadge";
 import type { CashPaymentResponse } from "@/modules/core/services/generated/model";
 import { cn } from "@/modules/core/utils/cn";
 import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { patientAccountPath } from "@/routes/paths";
 import { clinicTimeLabel, methodDetail } from "../utils/billingDisplay";
 import { PaymentAnnulmentNote } from "./PaymentAnnulmentNote";

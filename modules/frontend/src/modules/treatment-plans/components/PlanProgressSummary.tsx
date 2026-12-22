@@ -1,5 +1,5 @@
 import type { TreatmentPlanResponse } from "@/modules/core/services/generated/model";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 
 /** Avance de un plan aceptado: aprobado, realizado y pendiente, con una barra de lo realizado. */
 export function PlanProgressSummary({ plan }: { plan: TreatmentPlanResponse }) {

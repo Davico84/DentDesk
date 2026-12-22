@@ -3,7 +3,7 @@ import { StatusBadge } from "@/modules/core/components/StatusBadge";
 import { Button } from "@/modules/core/ui/button";
 import { cn } from "@/modules/core/utils/cn";
 import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { methodDetail } from "../utils/billingDisplay";
 import { PaymentAnnulmentNote } from "./PaymentAnnulmentNote";
 

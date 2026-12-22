@@ -1,5 +1,5 @@
 import { cn } from "@/modules/core/utils/cn";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { describeBalance } from "../utils/billingDisplay";
 
 /** Saldo del paciente en palabras ("Debe", "A favor", "Al día") y en soles: nunca un número con signo que interpretar. */
