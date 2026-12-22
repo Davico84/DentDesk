@@ -70,6 +70,18 @@ const APPOINTMENTS = [
     endsAt: "2026-10-20T15:30:00Z", durationMinutes: 30, status: "AGENDADA" },
 ];
 
+// Suscripción (add-subscriptions): en solo lectura, para que el aviso fijo salga en todas las pantallas del recorrido.
+const SUBSCRIPTION = {
+  status: { state: "READ_ONLY", trialEndsOn: "2026-11-30", coveredUntil: "2026-12-10", readOnlyFrom: "2026-12-18",
+    daysLeft: -20, expiresSoon: false, planCode: "BASIC", planName: "Básico" },
+  periods: [
+    { id: 2, kind: "PAYMENT", planName: "Básico", coversFrom: "2026-11-11", coversUntil: "2026-12-10", amount: 12345.5,
+      operationNumber: "OPERACION-MUY-LARGA-0045128700451287004512870045128700451287", annulled: true },
+    { id: 1, kind: "COURTESY", coversFrom: "2026-11-01", coversUntil: "2026-11-10", annulled: false },
+  ],
+  plans: [{ code: "BASIC", name: "Básico" }],
+};
+
 async function mockApi(page: Page, { authed, preset }: { authed: boolean; preset: string | null }) {
   await page.route("**/*", async (route) => {
     const req = route.request();
@@ -80,6 +92,8 @@ async function mockApi(page: Page, { authed, preset }: { authed: boolean; preset
       return authed ? json({ accessToken: "t", user: USER }) : json({ type: "/errors/unauthorized", status: 401 }, 401);
     }
     if (path.endsWith("/organizations/me/branding")) return json(preset ? { brandPreset: preset } : {});
+    if (path.endsWith("/me/subscription")) return json({ readOnly: true, modules: [] });
+    if (path.endsWith("/me/subscription/detail")) return json(SUBSCRIPTION);
     if (path.endsWith("/dental-chart/catalog")) return json(CATALOG);
     // Pantalla Personal (add-staff): nombres y correos largos ponen a prueba el desborde a 375 px.
     if (path.endsWith("/staff/members")) return json([
@@ -114,6 +128,7 @@ const PRIVATE = [
   "/", "/patients", "/patients/new", "/patients/1", "/patients/1/clinical-history",
   "/patients/1/dental-chart", "/patients/1/consultations", "/settings/branding",
   "/settings/staff", "/settings/staff?tab=invitaciones", "/appointments", "/settings/business-hours",
+  "/settings/subscription",
 ];
 
 for (const width of [375, 768, 1280]) {
@@ -132,6 +147,7 @@ for (const width of [375, 768, 1280]) {
           ? page.getByRole("button", { name: "Abrir menú" })
           : page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Pacientes" });
       await expect(nav, `${url}: navegación no alcanzable`).toBeVisible();
+      await expect(page.getByRole("region", { name: "Aviso de suscripción" }), `${url}: sin aviso`).toBeVisible();
     }
   });
 }

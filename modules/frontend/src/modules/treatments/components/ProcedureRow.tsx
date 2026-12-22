@@ -1,7 +1,7 @@
 import { Pencil, Power, PowerOff } from "lucide-react";
 import { RowActionsMenu } from "@/modules/core/components/RowActionsMenu";
 import type { ProcedureResponse } from "@/modules/core/services/generated/model";
-import { formatPen } from "../utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { ProcedureStatusBadge } from "./ProcedureStatusBadge";
 
 /**

@@ -10,7 +10,8 @@ export type SectionId =
   | "branding"
   | "staff"
   | "business-hours"
-  | "procedures";
+  | "procedures"
+  | "subscription";
 
 /**
  * Política de una sección: dónde vive y quién la ve (`add-app-shell` design.md D1). Sin `roles` =
@@ -40,6 +41,8 @@ export const sections: readonly SectionConfig[] = [
   { id: "business-hours", path: PATHS.BUSINESS_HOURS, roles: ["ADMIN"] },
   // El tarifario lo edita solo el ADMIN; el personal lo consulta al registrar un tratamiento (add-treatments).
   { id: "procedures", path: PATHS.PROCEDURES, roles: ["ADMIN"] },
+  // Lo que la clínica paga a Dentdesk; el personal solo ve el aviso de solo lectura (add-subscriptions).
+  { id: "subscription", path: PATHS.SUBSCRIPTION, roles: ["ADMIN"] },
 ];
 
 export function sectionById(id: SectionId): SectionConfig {

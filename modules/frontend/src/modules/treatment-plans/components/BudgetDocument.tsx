@@ -2,7 +2,8 @@ import type { PatientResponse, TreatmentPlanResponse } from "@/modules/core/serv
 import { ageLabel, documentLabel } from "@/modules/patients/components/patientDisplay";
 import { guardianRelationshipOptions, labelOf } from "@/modules/patients/components/patientOptions";
 import { isMinor } from "@/modules/patients/schemas/patient";
-import { formatPen, locationLabel } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
+import { locationLabel } from "@/modules/treatments/utils/treatmentDisplay";
 import { BUDGET_FOOTNOTE, budgetNumber, instantDateLabel } from "../utils/budgetDisplay";
 import { PLAN_STATUS } from "../utils/planDisplay";
 import { BudgetLogo } from "./BudgetLogo";

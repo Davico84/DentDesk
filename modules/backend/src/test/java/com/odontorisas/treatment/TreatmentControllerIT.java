@@ -1,5 +1,6 @@
 package com.odontorisas.treatment;
 
+import com.odontorisas.ClinicalSignerFixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -277,7 +278,8 @@ class TreatmentControllerIT extends TreatmentHttpTestBase {
         long id = registered(clinicA, body(filling, today(), GENERAL, ""));
         Member noCredential = member(clinicA, false);
         Member expired = member(clinicA, true);
-        ownerExecute("UPDATE professional_credential SET licensed_until = current_date - 1 WHERE user_id = "
+        ownerExecute("UPDATE professional_credential SET licensed_until = " + ClinicalSignerFixtures.TODAY_IN_PERU_SQL
+            + " - 1 WHERE user_id = "
             + expired.userId());
         Member revoked = member(clinicA, true);
         ownerExecute("SELECT set_config('app.user_id', '" + clinicA.adminId() + "', false); UPDATE memberships SET clinical_capacity_revoked_at = now(), clinical_capacity_revoked_by = "
@@ -530,7 +532,8 @@ class TreatmentControllerIT extends TreatmentHttpTestBase {
     @Test
     void expired_or_revoked_capacity_denies_reading_with_its_reason() throws Exception {
         Member expired = member(clinicA, true);
-        ownerExecute("UPDATE professional_credential SET licensed_until = current_date - 1 WHERE user_id = "
+        ownerExecute("UPDATE professional_credential SET licensed_until = " + ClinicalSignerFixtures.TODAY_IN_PERU_SQL
+            + " - 1 WHERE user_id = "
             + expired.userId());
         Member revoked = member(clinicA, true);
         ownerExecute("SELECT set_config('app.user_id', '" + clinicA.adminId() + "', false); UPDATE memberships SET clinical_capacity_revoked_at = now(), clinical_capacity_revoked_by = "

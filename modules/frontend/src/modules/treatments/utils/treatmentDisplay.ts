@@ -1,13 +1,6 @@
 import type { TreatmentResponse } from "@/modules/core/services/generated/model";
 import type { ToothSurfaceCode } from "@/modules/core/utils/fdiTeeth";
 
-const PEN = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" });
-
-/** Importe en soles: "S/ 80.00". */
-export function formatPen(amount: number): string {
-  return PEN.format(amount);
-}
-
 /** Inicial de cada superficie, como se anota en la clínica. */
 export const SURFACE_INITIAL: Record<ToothSurfaceCode, string> = {
   MESIAL: "M",

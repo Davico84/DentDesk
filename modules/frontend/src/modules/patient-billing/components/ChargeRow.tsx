@@ -2,7 +2,7 @@ import type { PatientChargeResponse } from "@/modules/core/services/generated/mo
 import { StatusBadge } from "@/modules/core/components/StatusBadge";
 import { cn } from "@/modules/core/utils/cn";
 import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 
 /** Cargo de la cuenta: un tratamiento realizado, solo con sus datos administrativos (ADR-0023). */
 export function ChargeRow({ charge }: { charge: PatientChargeResponse }) {

@@ -24,6 +24,9 @@ describe("sections — una sola fuente de verdad (add-app-shell)", () => {
     // add-patient-billing: la caja del día la ve solo el ADMIN.
     expect(canAccess(sectionById("cash-register"), "MEMBER")).toBe(false);
     expect(canAccess(sectionById("cash-register"), "ADMIN")).toBe(true);
+    // add-subscriptions: la suscripción la ve solo el ADMIN.
+    expect(canAccess(sectionById("subscription"), "MEMBER")).toBe(false);
+    expect(canAccess(sectionById("subscription"), "ADMIN")).toBe(true);
   });
 
   it("los roles salen del contrato: uno mal escrito no compila", () => {
@@ -44,6 +47,7 @@ describe("sections — una sola fuente de verdad (add-app-shell)", () => {
       ["Personal", "/settings/staff"],
       ["Horario de atención", "/settings/business-hours"],
       ["Tarifario", "/settings/procedures"],
+      ["Suscripción", "/settings/subscription"],
     ]);
   });
 });

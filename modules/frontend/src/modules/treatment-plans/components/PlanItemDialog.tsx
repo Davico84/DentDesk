@@ -17,7 +17,7 @@ import { applyServerFieldErrors, getFieldErrors, getUserFriendlyError } from "@/
 import { TreatmentLocationFields } from "@/modules/treatments/components/TreatmentLocationFields";
 import { useProcedures } from "@/modules/treatments/hooks/useTreatmentsApi";
 import { parseTeeth } from "@/modules/treatments/schemas/treatment";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { useAddPlanItem, useUpdatePlanItem } from "../hooks/useTreatmentPlansApi";
 import { planItemSchema, type PlanItemValues } from "../schemas/planItem";
 

@@ -1,10 +1,16 @@
 # PostgreSQL y correo (Mailpit) para desarrollo local.
 # Ejecutar con la misma fuente de secretos que la app:
 #   docker compose --env-file secrets.properties up -d
+# Nombre del proyecto de Compose = nombre del contenedor: así se ve en Docker Desktop y su volumen
+# (<nombre>_pgdata) no se mezcla con el de otro proyecto cuya carpeta también se llame "backend".
+name: ${DB_CONTAINER_NAME:-odontorisas-db}
+
 services:
   db:
     image: postgres:16
-    container_name: odontorisas-db
+    container_name: ${DB_CONTAINER_NAME:-odontorisas-db}
+    # Arranca solo al abrir Docker Desktop; `docker compose stop` lo deja parado.
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USERNAME}
@@ -27,6 +33,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.32.0
     container_name: odontorisas-mailpit
+    restart: unless-stopped
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
       - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"

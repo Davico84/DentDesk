@@ -120,7 +120,10 @@ public final class TenantTableClassification {
                     "treatment_plan_block", "presupuestos de un plan de tratamiento",
                     "treatment_plan_item", "ítems del presupuesto",
                     "patient_payment", "pagos a cuenta del paciente",
-                    "patient_payment_annulment", "anulaciones de pagos"),
+                    "patient_payment_annulment", "anulaciones de pagos",
+                    // Sin @TenantId y con missing_ok: los registra la plataforma, sin organización (ADR-0024 D4).
+                    "subscription_period", "lo que la clínica pagó a Dentdesk o recibió de cortesía",
+                    "subscription_period_annulment", "anulaciones de esos periodos"),
             // 2. Aisladas por identidad: RLS forzada con política por usuario.
             ordered(
                     "memberships", "pertenencia del usuario: se aísla por user_id (y ADMIN de la clínica, V28)",
@@ -146,6 +149,8 @@ public final class TenantTableClassification {
                     "platform_admins", "operadores de la plataforma, por encima de las clínicas",
                     "cie10_code", "catálogo CIE-10 global",
                     "dental_finding_catalog", "catálogo de hallazgos del odontograma (NTS 188)",
+                    "subscription_plan", "planes de Dentdesk; RLS sin forzar: solo la plataforma cambia el precio",
+                    "subscription_plan_module", "módulos de cada plan; cambia solo por migración",
                     "app_metadata", "metadatos de la aplicación"),
             // 5. Funciones SECURITY DEFINER de public (sin las de extensiones), por firma.
             orderedDefiners(
