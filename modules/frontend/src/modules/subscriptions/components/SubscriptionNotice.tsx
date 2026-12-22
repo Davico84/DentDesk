@@ -15,7 +15,7 @@ export function SubscriptionNotice({ children, withLink }: { children: ReactNode
         {withLink ? (
           <Link
             to={PATHS.SUBSCRIPTION}
-            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 max-sm:w-full max-sm:pl-7"
+            className="inline-flex min-h-11 items-center rounded-sm font-medium underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring max-sm:w-full max-sm:pl-7"
           >
             Ver suscripción
           </Link>

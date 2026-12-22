@@ -2,11 +2,11 @@ import type { SubscriptionStatusResponse } from "@/modules/core/services/generat
 import { InfoCard, InfoRow } from "@/modules/core/components/InfoCard";
 import { StatusBadge } from "@/modules/core/components/StatusBadge";
 import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
-import { daysLeftLabel, describeStatus, STATE_BADGE } from "../utils/subscriptionDisplay";
+import { daysLeftLabel, describeStatus, stateBadge } from "../utils/subscriptionDisplay";
 
 /** Cómo está la clínica hoy: estado, hasta cuándo está cubierta, con qué plan y qué pasa después. */
 export function SubscriptionStatusCard({ status }: { status: SubscriptionStatusResponse }) {
-  const badge = STATE_BADGE[status.state];
+  const badge = stateBadge(status);
   const covered = status.state === "TRIAL" || status.state === "ACTIVE";
   const trialThenPaid = status.state === "TRIAL" && status.coveredUntil > status.trialEndsOn;
   const noPlan = status.state === "TRIAL" ? "Prueba gratis, con todos los módulos" : "Sin plan contratado";

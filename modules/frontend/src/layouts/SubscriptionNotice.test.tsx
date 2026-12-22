@@ -58,13 +58,16 @@ function SaveButton() {
   return <button onClick={() => save.mutate()}>Guardar</button>;
 }
 
-function renderShell(role: "ADMIN" | "MEMBER") {
+function renderShell(role: "ADMIN" | "MEMBER", path = "/") {
   useSessionStore.setState({
     accessToken: "t",
     user: { id: 1, email: "a@b.test", fullName: "Ana", role, organizationId: 5, organizationName: "Clínica" } as never,
     status: "authenticated",
   });
-  const router = createMemoryRouter([{ element: <AppLayout />, children: [{ path: "/", element: <SaveButton /> }] }]);
+  const router = createMemoryRouter(
+    [{ element: <AppLayout />, children: [{ path: "/", element: <SaveButton /> }, { path: "/settings/subscription", element: <p>Suscripción</p> }] }],
+    { initialEntries: [path] },
+  );
   const queryClient = createQueryClient();
   render(
     <QueryClientProvider client={queryClient}>
@@ -163,6 +166,20 @@ describe("Aviso de vencimiento y de solo lectura", () => {
     await waitFor(() => expect(ownOnErrorRan).toBe(true));
     await settled(queryClient);
     expect(detailRequests).toBe(1);
+  });
+
+  it("en la pantalla de suscripción: sin el aviso que ya dice la tarjeta de estado", async () => {
+    status = { ...ACTIVE, daysLeft: 7, expiresSoon: true };
+    await settled(renderShell("ADMIN", "/settings/subscription"));
+    expect(notice()).not.toBeInTheDocument();
+  });
+
+  it("en la pantalla de suscripción y en solo lectura: el aviso queda, sin enlazar a la misma pantalla", async () => {
+    readOnly = true;
+    renderShell("ADMIN", "/settings/subscription");
+    const region = await screen.findByRole("region", { name: "Aviso de suscripción" });
+    expect(region).toHaveTextContent("La clínica está en solo lectura");
+    expect(within(region).queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("si la consulta falla, no se muestra nada", async () => {

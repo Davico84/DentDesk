@@ -12,6 +12,11 @@ export const STATE_BADGE: Record<SubscriptionStatusResponseState, { label: strin
   READ_ONLY: { label: "Solo lectura", tone: "muted" },
 };
 
+/** La insignia del estado: cubierta pero con el aviso de vencimiento, en ámbar como el aviso, para no decir "Al día" en verde. */
+export function stateBadge(status: SubscriptionStatusResponse): { label: string; tone: StatusTone } {
+  return status.expiresSoon ? { label: "Vence pronto", tone: "warning" } : STATE_BADGE[status.state];
+}
+
 /** "Quedan 5 días", "Queda 1 día" o "Termina hoy", a partir de los días que calcula el servidor. */
 export function daysLeftLabel(daysLeft: number): string {
   if (daysLeft <= 0) return "Termina hoy";

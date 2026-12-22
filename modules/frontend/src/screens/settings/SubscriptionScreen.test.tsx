@@ -84,6 +84,13 @@ describe("Pantalla de suscripción", () => {
     expect(payment).toHaveTextContent("operación 00451287");
   });
 
+  it("por vencer: la insignia avisa en lugar de decir al día", async () => {
+    detail = { ...PAID, status: { ...PAID.status, daysLeft: 5, expiresSoon: true } };
+    renderScreen();
+    expect(await main().findByText("Vence pronto")).toBeInTheDocument();
+    expect(main().queryByText("Al día")).not.toBeInTheDocument();
+  });
+
   it("en prueba sin pagos: cuántos días quedan, qué pasa al terminar y cómo pagar", async () => {
     detail = {
       ...PAID,
