@@ -12,6 +12,8 @@ export const PATHS = {
   BUSINESS_HOURS: "/settings/business-hours",
   /** Tarifario de procedimientos de la clínica (solo ADMIN). */
   PROCEDURES: "/settings/procedures",
+  /** Lo que la clínica paga a Dentdesk (solo ADMIN). */
+  SUBSCRIPTION: "/settings/subscription",
   /** La agenda semanal. Acepta `?patientId&date` para abrir el formulario de agendar precargado. */
   APPOINTMENTS: "/appointments",
   /** Pagos del día de la clínica (solo ADMIN). */

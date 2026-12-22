@@ -1,6 +1,6 @@
 import { Banknote, CreditCard, Landmark, Smartphone, type LucideIcon } from "lucide-react";
 import type { CashRegisterResponse, PaymentResponseMethod } from "@/modules/core/services/generated/model";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { METHOD_LABEL } from "../utils/billingDisplay";
 
 const METHOD_ICON: Record<PaymentResponseMethod, LucideIcon> = {

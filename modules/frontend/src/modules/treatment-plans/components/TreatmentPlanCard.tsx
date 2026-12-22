@@ -10,7 +10,7 @@ import { getUserFriendlyError } from "@/modules/core/utils/apiError";
 import { calendarDateLabel } from "@/modules/core/utils/dateLabel";
 import { RegisterTreatmentDialog } from "@/modules/treatments/components/RegisterTreatmentDialog";
 import type { LocationKind } from "@/modules/treatments/schemas/treatment";
-import { formatPen } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { treatmentPlanBudgetPath } from "@/routes/paths";
 import {
   useAbandonPlan,

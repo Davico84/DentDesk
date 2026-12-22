@@ -2,7 +2,8 @@ import { Pencil, Trash2 } from "lucide-react";
 import { RowActionsMenu } from "@/modules/core/components/RowActionsMenu";
 import { Button } from "@/modules/core/ui/button";
 import type { TreatmentPlanItemResponse } from "@/modules/core/services/generated/model";
-import { formatPen, locationLabel } from "@/modules/treatments/utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
+import { locationLabel } from "@/modules/treatments/utils/treatmentDisplay";
 import { PlanItemProgressBadge } from "./PlanItemProgressBadge";
 
 /**

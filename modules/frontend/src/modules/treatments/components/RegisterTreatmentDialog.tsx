@@ -17,7 +17,7 @@ import { applyServerFieldErrors, getFieldErrors, getUserFriendlyError } from "@/
 import { clinicToday } from "@/modules/core/utils/clinicDate";
 import { useProcedures, useRegisterTreatment } from "../hooks/useTreatmentsApi";
 import { parseTeeth, registerTreatmentSchema, type RegisterTreatmentValues } from "../schemas/treatment";
-import { formatPen } from "../utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { TreatmentLocationFields } from "./TreatmentLocationFields";
 import type { PlanItemPreset } from "../utils/planItemPreset";
 

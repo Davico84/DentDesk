@@ -197,6 +197,9 @@ El sistema es **multi-tenant**: cada organización (tenant) está aislada. El ai
 - **Tabla nueva ⇒ se clasifica en el mismo cambio.** Toda tabla de `public` figura en una de las listas de `TenantTableClassification` (test del backend; motivos en [`ADR-0022`](adr/0022-cobertura-rls-y-excepciones-por-clinica.md)): por organización, por identidad, excepción por clínica (con su ADR) o sin `organization_id`. `TenantTableInventoryIT` falla ante una tabla sin clasificar, una aislada sin RLS forzada o sin política, o una vista u objeto fuera de `public`.
 - **Función `SECURITY DEFINER` nueva ⇒ se declara por firma con los tests que la cubren y fija `SET search_path = public`.** Corre con los privilegios del dueño y puede leer por encima de la RLS; el inventario falla si entra sin declarar o sin `search_path` fijo.
 
+- **Excepción: `subscription_period` y `subscription_period_annulment`** ([`ADR-0024`](adr/0024-impago-solo-lectura.md) D4). Tienen `organization_id` y RLS forzada, pero su política admite además al administrador de plataforma **sin** clínica en el contexto, así que lee las variables con `missing_ok` y `NULLIF`: a quien no corresponde le devuelve cero filas en vez de fallar. Tampoco llevan `@TenantId` (la plataforma no tiene tenant): el servicio filtra por clínica de forma explícita. No copies este patrón en una tabla con datos de pacientes o del personal.
+- **Permisos recortados en V37:** el rol de la aplicación solo lee e inserta en esas dos tablas; del catálogo `subscription_plan` solo actualiza el precio; y en `organizations` solo puede actualizar `name`, `type`, `status` y `updated_at`. **Una columna editable nueva en `organizations` necesita su `GRANT UPDATE (columna)`** en la migración, o fallará con `permission denied`.
+
 ### 8.1.1 El contexto se fija SOLO — qué NO hay que escribir
 
 **`TenantAwareTransactionManager` establece el contexto de tenant en toda transacción**, leyendo `IdentityContext`/`OrganizationContext`. Cumple con la lista de arriba y tu capacidad **ya está aislada**. No hay nada que recordar.
@@ -412,7 +415,7 @@ El contrato OpenAPI es la **fuente única de verdad** (capacidad `api-type-contr
 |---|---|
 | `500` | siempre |
 | `401` | la ruta **no** es pública (ver `PublicPaths`) |
-| `403` | el método lleva `@PreAuthorize` |
+| `403` | el método lleva `@PreAuthorize`, o es una escritura de la clínica (solo lectura por impago, §11.4) |
 
 **Lo que SÍ tienes que declarar** (solo tú lo sabes):
 
@@ -504,6 +507,19 @@ app no arranca** si el secreto es inseguro (`JwtSecretRules`, capacidad `authent
   (`JwtSecretHermeticityIT`). **No** fijes `app.security.jwt.secret` con `@TestPropertySource` ni
   con `properties =` de `@SpringBootTest`: esas sí le ganan. Nunca imprimas un secreto en un test:
   compáralo por hash.
+
+---
+
+### 11.4 Solo lectura por impago — un endpoint de escritura nuevo nace bloqueado
+
+`SubscriptionReadOnlyInterceptor` rechaza con `403` (`/errors/subscription-read-only`) **toda** petición de una clínica en
+solo lectura que no sea `GET`, `HEAD` u `OPTIONS` ([`ADR-0024`](adr/0024-impago-solo-lectura.md) D2). Al agregar un endpoint:
+
+- **Escribe datos de la clínica** → no hagas nada: ya está bloqueado y el contrato ya documenta el `403`.
+- **Es de la sesión o de los datos de la propia persona** → agrega su método y ruta **exactos** a `ReadOnlyExemptions`. Sin
+  comodines: `/auth/**` dejaría pasar lo que se agregue mañana.
+- **Un `GET` no escribe.** `SubscriptionRouteCoverageIT` recorre las rutas registradas y falla ante un `GET` que use un
+  servicio con escritura, o una excepción sin ruta real.
 
 ---
 

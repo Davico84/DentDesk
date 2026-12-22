@@ -27,6 +27,7 @@ export const ALLOWED = {
   "patient-billing": ["patients", "treatments"],
   patients: [],
   staff: [],
+  subscriptions: [],
   "treatment-plans": ["patients", "staff", "treatments"],
   treatments: ["patients", "staff"],
 };

@@ -93,7 +93,7 @@ Las dependencias entre `src/modules/*` están **declaradas en un mapa único**, 
 | `patient-billing` | `patients`, `treatments` |
 | `treatment-plans` | `patients`, `staff`, `treatments` |
 | `treatments` | `patients`, `staff` |
-| `core`, `branding`, `patients`, `staff` | ningún módulo de negocio |
+| `core`, `branding`, `patients`, `staff`, `subscriptions` | ningún módulo de negocio |
 
 - **Una arista nueva = una línea en el mapa**, justificada en el PR. El mapa no impide dependencias: impide que **entren sin que nadie las vea**. Si la arista pide algo que no conoce el dominio, probablemente va a `core` (§4.1: *"¿lo usaría otra capacidad?"*).
 - **Módulo nuevo ⇒ entrada nueva.** `eslint.boundaries.test.ts` falla si un directorio de `src/modules/` no tiene clave en el mapa (o al revés), si un bloque pisa a otro y si el código generado por orval importa de un módulo de negocio (está fuera del lint).

@@ -23,6 +23,7 @@ import { ProfileScreen } from "@/screens/profile/ProfileScreen";
 import { RegisterScreen } from "@/screens/auth/RegisterScreen";
 import { ForgotPasswordScreen } from "@/screens/auth/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "@/screens/auth/ResetPasswordScreen";
+import { SubscriptionScreen } from "@/screens/settings/SubscriptionScreen";
 import { RequireAuth } from "@/modules/core/auth/RequireAuth";
 import { RequireGuest } from "@/modules/core/auth/RequireGuest";
 import { RouteError } from "@/modules/core/components/RouteError";
@@ -79,6 +80,7 @@ export const appRoutes: RouteObject[] = [
           section("staff", [{ path: PATHS.STAFF, element: <StaffSettingsScreen /> }]),
           section("business-hours", [{ path: PATHS.BUSINESS_HOURS, element: <BusinessHoursSettingsScreen /> }]),
           section("procedures", [{ path: PATHS.PROCEDURES, element: <ProceduresSettingsScreen /> }]),
+          section("subscription", [{ path: PATHS.SUBSCRIPTION, element: <SubscriptionScreen /> }]),
           // De la persona, no una sección de la clínica: cualquier autenticado, sin ítem en la barra
           // lateral (se llega desde el menú de la cuenta). update-authentication-my-profile D6.
           { path: PATHS.PROFILE, element: <ProfileScreen /> },

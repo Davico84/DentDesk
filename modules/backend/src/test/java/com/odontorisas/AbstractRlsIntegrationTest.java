@@ -72,6 +72,15 @@ public abstract class AbstractRlsIntegrationTest extends AbstractIntegrationTest
             s.execute("DO $$ BEGIN IF to_regclass('public.patient_payment') IS NOT NULL THEN "
                 + "REVOKE UPDATE, DELETE ON patient_payment, patient_payment_annulment FROM " + APP_USER
                 + "; END IF; END $$");
+            // Suscripciones (V37, add-subscriptions design.md D1): periodos de solo inserción, catálogo con solo el
+            // precio actualizable y organizations por columnas, para que nadie mueva trial_ends_on.
+            s.execute("DO $$ BEGIN IF to_regclass('public.subscription_period') IS NOT NULL THEN "
+                + "REVOKE UPDATE, DELETE ON subscription_period, subscription_period_annulment FROM " + APP_USER + "; "
+                + "REVOKE INSERT, UPDATE, DELETE ON subscription_plan, subscription_plan_module FROM " + APP_USER + "; "
+                + "GRANT UPDATE (list_price) ON subscription_plan TO " + APP_USER + "; "
+                + "REVOKE UPDATE ON organizations FROM " + APP_USER + "; "
+                + "GRANT UPDATE (name, type, status, updated_at) ON organizations TO " + APP_USER
+                + "; END IF; END $$");
         }
     }
 }

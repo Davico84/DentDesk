@@ -8,7 +8,7 @@ import { getApiProblem } from "@/modules/core/utils/apiError";
 import { useMyClinicalCapacity } from "@/modules/staff/hooks/useProfessionalCredential";
 import { useSessionStore } from "@/store/useSessionStore";
 import { useProcedures, usePatientTreatments } from "../hooks/useTreatmentsApi";
-import { formatPen } from "../utils/treatmentDisplay";
+import { formatPen } from "@/modules/core/utils/money";
 import { AnnulTreatmentDialog } from "./AnnulTreatmentDialog";
 import { RegisterTreatmentDialog } from "./RegisterTreatmentDialog";
 import { TreatmentRow } from "./TreatmentRow";

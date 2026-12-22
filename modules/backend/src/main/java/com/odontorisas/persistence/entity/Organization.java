@@ -16,9 +16,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * Organización: el <em>tenant</em> del SaaS (una clínica es una organización). Es el
@@ -52,6 +54,14 @@ public class Organization {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private OrganizationStatus status;
+
+    /**
+     * Último día de la prueba gratis, inclusive (add-subscriptions D1). Lo pone la base al insertar y la aplicación no lo
+     * escribe nunca: su rol no tiene permiso para cambiarlo.
+     */
+    @Generated
+    @Column(name = "trial_ends_on", nullable = false, insertable = false, updatable = false)
+    private LocalDate trialEndsOn;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

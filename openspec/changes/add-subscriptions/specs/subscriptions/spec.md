@@ -194,7 +194,7 @@ El sistema SHALL permitir al administrador de plataforma anular, con motivo obli
 Los periodos y sus anulaciones SHALL ser de solo inserción: la base de datos MUST rechazar modificarlos o borrarlos, tanto para la aplicación como para el dueño de las tablas.
 
 #### Scenario: Modificar o borrar directamente
-- **WHEN** alguien intenta actualizar o borrar un periodo o una anulación en la base
+- **WHEN** alguien intenta actualizar, borrar o vaciar (`TRUNCATE`) los periodos o las anulaciones en la base
 - **THEN** la base lo rechaza
 
 ### Requirement: Planes y módulos
