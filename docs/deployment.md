@@ -526,8 +526,8 @@ SELECT grantee, table_name, privilege_type FROM information_schema.role_table_gr
 WHERE grantee = 'odontorisas_app' AND table_name LIKE 'subscription_%' ORDER BY 2, 3;
 SELECT has_table_privilege('odontorisas_app', 'organizations', 'UPDATE') AS update_total,
        has_column_privilege('odontorisas_app', 'organizations', 'trial_ends_on', 'UPDATE') AS update_prueba;
--- 4. Triggers de solo inserción
-SELECT tgrelid::regclass, tgname FROM pg_trigger WHERE tgrelid::regclass::text LIKE 'subscription_%' AND NOT tgisinternal;
+-- 4. Triggers de solo inserción: cada uno debe decir UPDATE OR DELETE OR TRUNCATE
+SELECT tgrelid::regclass, pg_get_triggerdef(oid) FROM pg_trigger WHERE tgrelid::regclass::text LIKE 'subscription_%' AND NOT tgisinternal;
 ```
 
 Después del primer despliegue: fijar el precio con `-Action Price` (hasta entonces la pantalla dice "Consulta el precio").

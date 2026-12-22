@@ -271,7 +271,9 @@ class SubscriptionDatabaseIT extends AbstractTenantAwareIntegrationTest {
             "UPDATE subscription_period SET covers_until = DATE '2030-01-01' WHERE id = " + period,
             "DELETE FROM subscription_period WHERE id = " + period,
             "UPDATE subscription_period_annulment SET reason = 'otro' WHERE id = " + annulment,
-            "DELETE FROM subscription_period_annulment WHERE id = " + annulment}) {
+            "DELETE FROM subscription_period_annulment WHERE id = " + annulment,
+            "TRUNCATE subscription_period_annulment",
+            "TRUNCATE subscription_period CASCADE"}) {
             assertRejects(clinicA(), sql, NO_PERMISSION);
             assertRejects(platform(), sql, NO_PERMISSION);
             assertOwnerRejects(sql, APPEND_ONLY);

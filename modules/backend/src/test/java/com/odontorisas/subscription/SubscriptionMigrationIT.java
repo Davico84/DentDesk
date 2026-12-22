@@ -43,9 +43,11 @@ class SubscriptionMigrationIT extends AbstractIntegrationTest {
             assertThat(count(s, "SELECT count(*) FROM organizations WHERE trial_ends_on = " + TODAY_IN_PERU_SQL + " + 29"))
                 .as("30 días contando hoy, para la que ya existía y para la nueva").isEqualTo(2);
 
-            // El dueño no superusuario no alcanza filas por la RLS: sin el trigger por sentencia, "0 filas" y sin error.
+            // El dueño no superusuario no alcanza filas por la RLS: sin el trigger por sentencia, "0 filas" y sin error. Y
+            // TRUNCATE, que no pasa por la RLS, vaciaría la tabla.
             for (String table : new String[] {"subscription_period", "subscription_period_annulment"}) {
-                for (String sql : new String[] {"UPDATE " + table + " SET reason = 'otro'", "DELETE FROM " + table}) {
+                for (String sql : new String[] {"UPDATE " + table + " SET reason = 'otro'", "DELETE FROM " + table,
+                    "TRUNCATE " + table + " CASCADE"}) {
                     assertThatThrownBy(() -> s.execute(sql)).as(sql).isInstanceOfSatisfying(SQLException.class,
                         e -> assertThat(e.getSQLState()).isEqualTo("55000"));
                 }

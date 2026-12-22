@@ -137,12 +137,13 @@ END;
 $$;
 
 -- Por SENTENCIA y no por fila: sin política de UPDATE ni DELETE, un dueño no superusuario (Neon) no alcanzaría ninguna
--- fila y el intento pasaría en silencio con "0 filas".
+-- fila y el intento pasaría en silencio con "0 filas". TRUNCATE también: no pasa por la RLS ni por los triggers de fila,
+-- y el dueño de las tablas lo tiene sin que nadie se lo conceda.
 CREATE TRIGGER trg_subscription_period_append_only
-    BEFORE UPDATE OR DELETE ON subscription_period
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON subscription_period
     FOR EACH STATEMENT EXECUTE FUNCTION subscription_append_only_guard();
 CREATE TRIGGER trg_subscription_period_annulment_append_only
-    BEFORE UPDATE OR DELETE ON subscription_period_annulment
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON subscription_period_annulment
     FOR EACH STATEMENT EXECUTE FUNCTION subscription_append_only_guard();
 
 -- Los permisos por defecto de V6 dan SELECT, INSERT, UPDATE, DELETE: se recortan después del grant. En organizations,
