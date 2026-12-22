@@ -75,9 +75,13 @@ openspec/
 
 .claude/
 ├─ commands/opsx/         # slash commands: propose, apply, archive, explore, sync
-│   ├─ propose.md  apply.md  archive.md  explore.md  sync.md
-└─ skills/                # skills equivalentes: openspec-{propose,apply,archive,explore,sync-specs}
+    └─ propose.md  apply.md  archive.md  explore.md  sync.md
 ```
+
+> Desde 2026-12-22 se instalan **solo los comandos** (`openspec config set delivery commands`, configuración
+> global de la PC). Con `delivery: both` el CLI dejaba además las mismas cinco piezas como skills
+> `.claude/skills/openspec-*`: duplicadas, ocupaban contexto en cada sesión y se disparaban solas. Si una
+> PC nueva las regenera, revisa `openspec config get delivery`.
 
 Notas sobre la estructura real:
 - **No** se crea `project.md`: el contexto del proyecto vive en `openspec/config.yaml` (clave `context:`) y las reglas por artefacto en `rules:` (ambas comentadas como ejemplo al inicio).
@@ -105,7 +109,7 @@ Los 5 slash commands que instala el init (Claude Code):
 | `/opsx:sync` | Fusiona los delta specs del change en los main specs (merge inteligente, agent-driven). |
 | `/opsx:archive` | Cierra el change: aplica el delta a `specs/` y mueve el change a `changes/archive/`. |
 
-> `/opsx:*` son **slash commands de Claude Code** que instala `openspec init` cuando eliges Claude Code (también quedan como *skills* en `.claude/skills/`).
+> `/opsx:*` son **slash commands de Claude Code** que instala `openspec init` cuando eliges Claude Code (solo como comandos: ver la nota de la estructura).
 > Su equivalente por CLI (para inspección/CI, no para redactar) es `openspec change`, `openspec validate`, `openspec archive`, etc.
 
 ### Reglas clave
@@ -305,7 +309,7 @@ La versión se fija en dos lugares que deben coincidir: el CI (`.github/workflow
 1. Rama `chore/actualiza-openspec` desde `dev`.
 2. Diagnóstico sin instalar nada: `npx -y @fission-ai/openspec@<nueva> validate --all --strict`.
 3. Corregir lo que marque **sin cambiar comportamiento**: solo redacción de requirements (acortar o partir), con los scenarios **idénticos** (mismo texto; solo pueden pasar a otro requirement del mismo reparto). Comparar el conjunto de scenarios antes y después. Un requirement que un change activo modifica (`MODIFIED`) se acorta pero no se parte: al archivar, el delta lo reemplazaría y duplicaría los scenarios movidos.
-4. `npx -y @fission-ai/openspec@<nueva> update`: regenera `/opsx:*` y `.claude/skills/openspec-*`. Revisar el diff por si había cambios propios (se pierden al regenerar).
+4. `npx -y @fission-ai/openspec@<nueva> update`: regenera `/opsx:*` (y, con `delivery: commands`, no crea skills `openspec-*`; si aparecen, la configuración global de la PC cambió). Revisar el diff por si había cambios propios (se pierden al regenerar).
 5. Fijar `<nueva>` en el CI y en esta guía; validar con la versión nueva.
 6. PR a `dev`. Tras el merge: `pnpm add -g @fission-ai/openspec@<nueva>` en la PC.
 
