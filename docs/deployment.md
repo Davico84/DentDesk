@@ -399,7 +399,7 @@ Datos de la verificación en producción: las dos clínicas de prueba (`Verifica
 - ~~`add-cloud-deployment`~~ (archivado 2026-10-15): puesto en marcha (§8) y verificado (§9). Quedan **sin probar**, con riesgo bajo y documentados en la matriz: la sesión en Safari/iOS y el arranque en frío medido entrando por el login.
 - ~~`add-database-backups`~~ (2026-10-26): copia diaria cifrada fuera de Neon con restauración verificada (§4.3 y §4.4). Era requisito **antes de cargar pacientes reales**: sin copia, un borrado o una corrupción en Neon pierde historias clínicas que hay que conservar 20 años (ADR-0018).
 
-## 11. Operación de plataforma: administrador global y alta de clínicas
+## 11. Operación de plataforma: administrador global, alta de clínicas y suscripciones
 
 Desde `add-platform-admin` el registro público no existe: cada clínica nace de un **`PLATFORM_ADMIN`**, que la
 aprovisiona y emite la invitación de su primer `ADMIN`. **No hay pantalla**: el `PLATFORM_ADMIN` opera solo
@@ -469,6 +469,68 @@ crear la clínica**, porque envía un correo real. No guarda el token.
 | 503 | el correo no se pudo enviar, o `MAIL_ENABLED` no es `true` | no se creó nada; revisar `MAIL_*` (en Render, `MAIL_PORT=2525`) y reintentar |
 | 502 tras ~2 min | sin `MAIL_TIMEOUT` (versión anterior a los timeouts) y puerto SMTP bloqueado | no se creó nada; usar `MAIL_PORT=2525` |
 | 400 | nombre vacío, de 1 carácter o de más de 120; correo inválido | corregir |
+
+### 11.3 Cobrar a una clínica (`add-subscriptions`)
+
+Toda clínica nace con 30 días de prueba. Después necesita un periodo pagado o de cortesía; sin él tiene 7 días de gracia
+y queda en **solo lectura** ([`ADR-0024`](adr/0024-impago-solo-lectura.md)). Nadie ejecuta nada para que eso pase: el
+estado se calcula con la fecha de Perú en cada petición. **No hay pantalla de plataforma**: se opera con
+`scripts/clinic-subscription.ps1`, desde `modules/backend`. Pide la clave por teclado, muestra la situación de la clínica
+y confirma antes de escribir.
+
+```powershell
+$p = @{ BaseUrl = "https://dentdeskapp.vercel.app/api"; PlatformEmail = "<correo-platform-admin>" }
+
+.\scripts\clinic-subscription.ps1 @p -Action List                                  # quién vence primero
+.\scripts\clinic-subscription.ps1 @p -Action Show -OrganizationId 7                # periodos de una clínica
+.\scripts\clinic-subscription.ps1 @p -Action Payment -OrganizationId 7 `
+  -Amount 120.00 -Months 1 -TransferredOn 2026-12-18 -OperationNumber 00123456
+.\scripts\clinic-subscription.ps1 @p -Action Courtesy -OrganizationId 7 -Days 15 -Reason "Extensión de la prueba"
+.\scripts\clinic-subscription.ps1 @p -Action Annul -OrganizationId 7 -PeriodId 31 -Reason "Era de otra clínica"
+.\scripts\clinic-subscription.ps1 @p -Action Price -PlanCode BASIC -Price 120.00   # precio de lista mensual
+```
+
+**Paso a paso de un cobro:**
+
+1. Comprobar en la cuenta bancaria que la transferencia **llegó**. La captura que manda la clínica no basta.
+2. `-Action List` para tomar el id de la clínica. Cuidado con nombres parecidos: mirar también el slug.
+3. `-Action Payment`. El script muestra la clínica y pide confirmación; al terminar dice qué fechas cubre.
+4. La clínica queda habilitada desde su siguiente operación, sin volver a iniciar sesión.
+
+**Desde cuándo cubre:** a continuación del último día cubierto si la clínica está en prueba, al día o en gracia; desde el
+día del registro si ya estaba en solo lectura. Por eso conviene registrar el pago el mismo día en que se confirma.
+
+**Si se corta la conexión:** el script ofrece reintentar con el mismo identificador, y no duplica. Si se cerró la
+ventana, mirar `-Action Show`: si el pago no figura, repetir el comando con `-RequestId <el que imprimió>`.
+
+**Un pago mal registrado** no se edita ni se borra: se anula con `-Action Annul` y se registra de nuevo. Solo se anula el
+último periodo vigente; si hay uno posterior, se anula primero ese. Deja de cubrir al instante: si la clínica debía seguir
+habilitada, registrar el pago correcto enseguida.
+
+| Respuesta | Qué pasó | Qué hacer |
+|---|---|---|
+| 400 | monto cero, meses fuera de 1–24, días fuera de 1–365, transferencia futura, plan que no se ofrece o falta un dato | corregir: el detalle nombra el campo |
+| 404 | la clínica o el periodo no existen | revisar con `List` o `Show` |
+| 409 `subscription-request-reused` | el `-RequestId` ya se usó con otros datos | quitar `-RequestId` si es un pago nuevo |
+| 409 `subscription-period-not-last` | hay un periodo posterior sin anular | anular primero el más reciente |
+
+**Verificación en Neon tras desplegar `V37`** (SQL Editor; todas son de lectura):
+
+```sql
+-- 1. Toda clínica tiene fin de prueba (las anteriores: día de la migración + 29)
+SELECT id, name, trial_ends_on FROM organizations ORDER BY id;
+-- 2. RLS activa en los periodos, sus anulaciones y el plan; forzada solo en las dos primeras. subscription_plan_module no lleva
+SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname LIKE 'subscription_%' AND relkind = 'r';
+-- 3. La app solo lee e inserta periodos, y en organizations no puede tocar trial_ends_on (las dos últimas: false)
+SELECT grantee, table_name, privilege_type FROM information_schema.role_table_grants
+WHERE grantee = 'odontorisas_app' AND table_name LIKE 'subscription_%' ORDER BY 2, 3;
+SELECT has_table_privilege('odontorisas_app', 'organizations', 'UPDATE') AS update_total,
+       has_column_privilege('odontorisas_app', 'organizations', 'trial_ends_on', 'UPDATE') AS update_prueba;
+-- 4. Triggers de solo inserción
+SELECT tgrelid::regclass, tgname FROM pg_trigger WHERE tgrelid::regclass::text LIKE 'subscription_%' AND NOT tgisinternal;
+```
+
+Después del primer despliegue: fijar el precio con `-Action Price` (hasta entonces la pantalla dice "Consulta el precio").
 
 ## 12. Recuperación de la contraseña (`update-authentication-password-recovery`)
 
