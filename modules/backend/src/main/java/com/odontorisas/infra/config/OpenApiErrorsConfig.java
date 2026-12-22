@@ -1,6 +1,7 @@
 package com.odontorisas.infra.config;
 
 import com.odontorisas.infra.security.PublicPaths;
+import com.odontorisas.infra.security.ReadOnlyExemptions;
 import com.odontorisas.presentation.dto.ApiProblem;
 import com.odontorisas.presentation.dto.ValidationProblem;
 import io.swagger.v3.core.converter.ModelConverters;
@@ -18,6 +19,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.method.HandlerMethod;
 
+import java.util.Arrays;
+
 /**
  * Documenta en el contrato los errores <b>transversales</b> de la API — <b>por defecto, no por
  * disciplina</b>.
@@ -32,6 +35,8 @@ import org.springframework.web.method.HandlerMethod;
  *   <tr><td>{@code 500}</td><td>todas</td><td>siempre (el catch-all cubre todo)</td></tr>
  *   <tr><td>{@code 401}</td><td>las que requieren sesión</td><td>la ruta no está en {@link PublicPaths}</td></tr>
  *   <tr><td>{@code 403}</td><td>las que exigen rol</td><td>el método lleva {@code @PreAuthorize}</td></tr>
+ *   <tr><td>{@code 403}</td><td>las escrituras de la clínica</td><td>no están en {@link ReadOnlyExemptions} ni bajo
+ *   {@code /platform}: en solo lectura se rechazan. Si ya hay un {@code 403}, se completa su descripción</td></tr>
  * </table>
  *
  * <p>Consecuencia: cuando una capacidad futura ({@code patients}, {@code appointments}…) añada un
@@ -45,6 +50,9 @@ public class OpenApiErrorsConfig {
 
     private static final String PROBLEM_JSON = "application/problem+json";
     private static final String API_PROBLEM_REF = "#/components/schemas/ApiProblem";
+
+    private static final String READ_ONLY_DESCRIPTION =
+        "La clínica está en solo lectura por su suscripción (`/errors/subscription-read-only`).";
 
     /**
      * Registra los schemas de error en {@code components} para que los {@code $ref} que inyecta el
@@ -80,6 +88,11 @@ public class OpenApiErrorsConfig {
             if (requiresRole(handlerMethod)) {
                 addIfAbsent(responses, "403", "Autenticado, pero sin el rol necesario para esta operación.");
             }
+            if (isBlockedInReadOnly(handlerMethod)) {
+                addIfAbsent(responses, "403", "");
+                ApiResponse forbidden = responses.get("403");
+                forbidden.setDescription((forbidden.getDescription() + " " + READ_ONLY_DESCRIPTION).strip());
+            }
             return operation;
         };
     }
@@ -114,6 +127,15 @@ public class OpenApiErrorsConfig {
             return "";
         }
         return mapping.value()[0];
+    }
+
+    /** Escritura de una clínica que su suscripción puede bloquear (add-subscriptions D5). */
+    private static boolean isBlockedInReadOnly(HandlerMethod handlerMethod) {
+        String path = pathOf(handlerMethod);
+        RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(handlerMethod.getMethod(), RequestMapping.class);
+        return mapping != null && !path.startsWith("/platform/")
+            && Arrays.stream(mapping.method())
+                .anyMatch(method -> !ReadOnlyExemptions.allows(method.asHttpMethod(), path));
     }
 
     /** {@code true} si la operación exige un rol (method security), y por tanto puede dar 403. */

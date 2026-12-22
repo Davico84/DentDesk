@@ -53,6 +53,10 @@ class BrandingControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    /** La usa el interceptor de solo lectura, que el slice sí carga (add-subscriptions D5). */
+    @MockitoBean
+    private com.odontorisas.service.subscription.SubscriptionService subscriptionService;
+
     @MockitoBean
     private BrandingService brandingService;
 
