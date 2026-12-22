@@ -270,12 +270,18 @@ export const useSortingStore = createSelectors(useSortingStoreBase);
 
 ## 4. Patrones de UI, animación, responsividad y accesibilidad
 
-> **Superficie nueva sin patrón previo** (ej. la futura landing pública de `public-booking`,
-> `docs/vision.md §7`, o un rediseño deliberado de marca): antes de picar código, dirección creativa
-> con el skill `frontend-design` — anclada en la identidad ya existente (gradiente + logo), no una
-> reinvención desde cero. **Pantalla dentro del producto ya autenticado**: no se usa; se sigue el
-> sistema de diseño de esta sección (§4.1–§4.6) y `coding-style.md §5.5` ("consistencia > preferencia
-> personal").
+> **Skills de diseño en cada pantalla** (regla desde 2026-12-22):
+> - **Pantalla nueva** (también dentro del producto autenticado): antes de picar código, dirección con
+>   el skill `frontend-design`, **anclada en el sistema de esta sección** (§4.1–§4.6, `DESIGN.md`) y no
+>   una reinvención: la dirección se muestra y la aprueba el user antes de construir. En una superficie
+>   sin patrón previo (ej. la futura landing pública de `public-booking`, `docs/vision.md §7`) la
+>   dirección puede ir más lejos, siempre desde la identidad ya existente (gradiente + logo).
+> - **Pantalla nueva o modificada, antes del PR**: auditoría con `impeccable` a 375 y 1280 px, en claro
+>   y oscuro. Los hallazgos se presentan al user y solo se aplican los aprobados.
+> - `ui-ux-pro-max`: consulta puntual de reglas, no un paso obligatorio.
+>
+> Consistencia sigue ganando a preferencia personal (`coding-style.md §5.5`): los skills mejoran la
+> pantalla dentro del sistema, no lo reemplazan.
 
 ### 4.1 shadcn/ui e integración
 > [!IMPORTANT]
