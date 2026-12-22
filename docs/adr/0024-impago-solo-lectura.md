@@ -1,6 +1,6 @@
 # ADR-0024: Por impago la clínica queda en solo lectura, y la plataforma ve suscripciones sin ver datos clínicos
 
-- **Estado:** Propuesto (2026-12-18) en `add-subscriptions`
+- **Estado:** Implementado (2026-12-18) en `add-subscriptions`
 - **Fecha:** 2026-12-18
 - **Decisores:** David Velarde Alvarado
 - **Relacionado:** [`ADR-0019`](0019-proteccion-de-datos-ley-29733.md) **D1** (la clínica es la titular; Dentdesk, el encargado) · [`ADR-0022`](0022-cobertura-rls-y-excepciones-por-clinica.md) (clasificación de tablas) · `openspec/specs/multi-tenancy`

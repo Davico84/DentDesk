@@ -58,6 +58,10 @@ Dimensión de **negocio** (sustituible por proyecto). Base de conocimiento del d
 | **Nota de consulta** | Registro clínico de **cada atención posterior a la admisión** (la primera atención es la Historia Clínica + odontograma inicial). No es la cita: la cita es el turno agendado; la nota es lo que el odontólogo registró al atender. |
 | **Asiento de antecedente** | Alta o baja de una alergia/RAM, antecedente patológico o medicación, registrada en una nota. La baja no borra el alta: lo vigente se calcula. |
 | **Corrección de error material** | Registro **nuevo** que corrige un campo de texto de una nota sellada, con motivo, sin tocar el original (DS 009-2017-SA art. 47 c). No aplica a diagnósticos ni a omisiones. |
+| **Suscripción** | Lo que la clínica paga por usar Dentdesk. No es lo que el paciente le paga a la clínica (eso es su *cuenta*). |
+| **Periodo** | Tramo de días que cubre a una clínica: por un **pago** (con plan, monto y operación) o por una **cortesía** (días sin cobro, con motivo). |
+| **Gracia** | Los 7 días siguientes al último día cubierto: todo sigue funcionando. |
+| **Solo lectura** | Después de la gracia, la clínica consulta e imprime todo, pero no registra nada hasta renovar. |
 | **Consentimiento informado** | Autorización del tratamiento; en menores lo otorga el tutor/responsable. |
 
 ---
@@ -115,6 +119,7 @@ Este documento describe **el negocio**, no cómo se implementa. Ante la duda sob
 ### `multi-tenancy` → **Organization** *(el tenant; construida)*
 La organización cliente del SaaS (una **clínica** es una organización). Es el sujeto del aislamiento de datos de negocio.
 - `name`, `slug` (único, **inmutable**), `type` (`OrganizationType`, hoy `CLINIC`), `status` (`ACTIVE` | `SUSPENDED`), `createdAt`/`updatedAt`.
+- `trialEndsOn`: último día de su prueba gratis (alta + 29, en fecha de Lima). Lo fija la base; la aplicación no puede cambiarlo. `SUSPENDED` es para el **cierre** de la relación, no para el impago.
 
 ### `multi-tenancy` → **OrganizationSettings** *(construida)*
 Configuración 1:1 de la organización (punto de extensión).
@@ -147,6 +152,35 @@ El **operador de Dentdesk**, no de una clínica: aprovisiona organizaciones y em
 - **Regla:** un usuario solo ve sus propias membresías (nunca las de otro). *Cómo* se garantiza, en `docs/backend.md §8.1`.
 
 > **La sesión no se modela aquí.** Que el usuario *inicia sesión*, que la sesión *sabe en qué clínica está* y que *se puede cerrar de verdad* son hechos del negocio; el **cómo** (tokens, rotación, revocación, claims) es implementación de `authentication` — vive en `docs/backend.md §11` y en `openspec/specs/authentication/`.
+
+### `subscriptions` → **SubscriptionPlan + SubscriptionPeriod + SubscriptionPeriodAnnulment** (lo que la CLÍNICA paga a Dentdesk)
+No confundir con `patient-billing`. Lo registra solo el `PlatformAdmin`; la clínica ve lo suyo (`add-subscriptions`, [`ADR-0024`](adr/0024-impago-solo-lectura.md)).
+
+**Estado** (derivado en cada consulta con la fecha de Perú; no se guarda ni lo cambia una tarea). Sale de un solo dato, el **último día cubierto**: el mayor entre el fin de la prueba y el del último periodo sin anular.
+
+```mermaid
+stateDiagram-v2
+    [*] --> TRIAL : alta (30 días)
+    TRIAL --> ACTIVE : termina la prueba, con periodo a continuación
+    TRIAL --> GRACE : termina la prueba, sin periodo
+    ACTIVE --> GRACE : pasa el último día cubierto
+    GRACE --> ACTIVE : se registra un periodo
+    GRACE --> READ_ONLY : pasan 7 días
+    READ_ONLY --> ACTIVE : se registra un periodo
+```
+
+Anular el último periodo puede devolver la clínica a cualquier estado anterior, también a solo lectura.
+
+**SubscriptionPlan** (catálogo de Dentdesk)
+- `code`, `name`, `listPrice` (mensual; vacío = "consultar", nunca gratis), `active`, módulos **adicionales** (`CLINICAL_IMAGES`, `ELECTRONIC_RECEIPTS`). Lo clínico básico está en todos. En prueba, todos los módulos.
+
+**SubscriptionPeriod** (solo inserción)
+- `organization` (FK), `kind` (`PAYMENT` | `COURTESY`), `coversFrom`–`coversUntil`, quién y cuándo lo registró, `requestId` (único: un reintento devuelve el mismo periodo)
+- Pago: `plan`, `amount` pactado, `months` (1–24), `transferredOn`, `operationNumber`. Cortesía: `reason`, y conserva el plan que regía.
+- **Empieza** al día siguiente del último cubierto, o el día del registro si la clínica ya estaba en solo lectura. Así no hay huecos ni días repetidos.
+
+**SubscriptionPeriodAnnulment** (asiento propio)
+- `period` (FK, a lo sumo una), `reason`, `annulledAt`, quién. Solo se anula el último periodo vigente; el anulado sigue visible.
 
 ### `organization-branding` → **OrganizationBranding** *(1:1 con Organization; construida)*
 Personalización visual de una organización aplicada al app shell. Fila **opcional**: si no existe, la organización usa la marca por defecto del producto; si todos los campos quedan vacíos, la fila se elimina.
@@ -382,6 +416,9 @@ erDiagram
     User ||--o{ Invitation : "emite"
     Organization ||--|| OrganizationSettings : "configura"
     Organization ||--o| OrganizationBranding : "personaliza"
+    Organization ||--o{ SubscriptionPeriod : "está cubierta por"
+    SubscriptionPlan |o--o{ SubscriptionPeriod : "rige en"
+    SubscriptionPeriod ||--o| SubscriptionPeriodAnnulment : "anulado por"
     Organization ||--o{ Patient : "atiende a"
     Patient ||--o| HistoriaClinica : "tiene (única, de por vida)"
     HistoriaClinica ||--o{ ClinicalHistoryDiagnosis : "registra"
