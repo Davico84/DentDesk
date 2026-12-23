@@ -101,6 +101,9 @@ Siguiendo `docs/frontend.md` §1/§4.1: screens de una línea en `screens/platfo
 (componentes, hooks de React Query sobre el cliente orval, schemas Zod). Los genéricos que falten (p. ej. una tabla con
 buscador si no existe ya) van a `core`. Las validaciones replican los DTO del backend (paridad, `coding-style.md` §7):
 
+Reglas tal como quedan **después** de la task 1.9 (el `@Size(max = 254)` del correo todavía no está en el DTO; el
+contrato OpenAPI se regenera tras ese cambio):
+
 | Formulario | Reglas |
 |---|---|
 | Pago | `planCode` obligatorio ≤ 30 · `amount` > 0, hasta 8 enteros y 2 decimales · `months` 1–24 · `transferredOn` obligatoria, no futura · `operationNumber` obligatorio ≤ 60 · `requestId` obligatorio |
@@ -133,7 +136,8 @@ lista). El plan se elige entre los que se ofrecen; si hay uno solo, va preselecc
 
 Hoy una cuenta inexistente o que no es de plataforma sale antes de BCrypt, y una de plataforma con clave mal pasa por
 BCrypt: la diferencia de tiempo delata qué correos son administradores de plataforma. El login de plataforma compara
-contra un hash señuelo en esos casos, para que todos los rechazos tarden lo mismo. El login de la clínica queda como está
+contra un hash señuelo en esos casos: aproxima el costo de BCrypt y reduce el canal temporal, sin igualarlo del todo
+(una clave mal de una cuenta válida además registra el intento fallido en la base). El login de la clínica queda como está
 (fuera de alcance).
 
 ### D9. Diseño de las pantallas

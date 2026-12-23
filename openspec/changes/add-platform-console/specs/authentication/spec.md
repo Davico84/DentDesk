@@ -55,7 +55,7 @@ El sistema SHALL permitir al administrador de plataforma cerrar su sesión, revo
 - **THEN** la sesión de clínica sigue vigente y se puede renovar
 
 ### Requirement: Sesiones de clínica y de plataforma separadas
-El sistema SHALL distinguir el tipo de cada token de refresco. Un token de refresco de un tipo SHALL NOT renovar ni cerrar una sesión del otro tipo: la renovación y el cierre de sesión de la clínica solo aceptan tokens de clínica, y los de la plataforma solo tokens de plataforma.
+El sistema SHALL distinguir el tipo de cada token de refresco. Un token de refresco de un tipo SHALL NOT ser aceptado por los endpoints de renovación ni de cierre de sesión del otro tipo: los de la clínica solo aceptan tokens de clínica, y los de la plataforma solo tokens de plataforma. La revocación global al cambiar la contraseña no es un cierre por token y alcanza a los dos tipos.
 
 #### Scenario: Refresco de clínica usado en la plataforma
 - **WHEN** se llama a la renovación de plataforma presentando un token de refresco de clínica válido
