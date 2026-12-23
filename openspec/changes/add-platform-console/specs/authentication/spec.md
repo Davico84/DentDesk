@@ -38,6 +38,10 @@ El sistema SHALL renovar el token de acceso de plataforma con el token de refres
 - **WHEN** se intenta renovar con un token de refresco de plataforma que ya se rotó
 - **THEN** el sistema rechaza la renovación
 
+#### Scenario: Token que vence en ese mismo instante
+- **WHEN** se intenta renovar con un token de refresco de plataforma cuyo vencimiento es exactamente el momento de la renovación
+- **THEN** el sistema lo trata como vencido y rechaza la renovación
+
 ### Requirement: Cierre de la sesión de plataforma
 El sistema SHALL permitir al administrador de plataforma cerrar su sesión, revocando su token de refresco de plataforma y borrando la cookie. Cerrar la sesión de plataforma SHALL NOT cerrar una sesión de clínica abierta en el mismo navegador.
 
@@ -51,7 +55,7 @@ El sistema SHALL permitir al administrador de plataforma cerrar su sesión, revo
 - **THEN** la sesión de clínica sigue vigente y se puede renovar
 
 ### Requirement: Sesiones de clínica y de plataforma separadas
-El sistema SHALL distinguir el tipo de cada token de refresco. Un token de refresco de clínica SHALL NOT renovar una sesión de plataforma, y uno de plataforma SHALL NOT renovar una sesión de clínica.
+El sistema SHALL distinguir el tipo de cada token de refresco. Un token de refresco de un tipo SHALL NOT renovar ni cerrar una sesión del otro tipo: la renovación y el cierre de sesión de la clínica solo aceptan tokens de clínica, y los de la plataforma solo tokens de plataforma.
 
 #### Scenario: Refresco de clínica usado en la plataforma
 - **WHEN** se llama a la renovación de plataforma presentando un token de refresco de clínica válido
@@ -61,6 +65,22 @@ El sistema SHALL distinguir el tipo de cada token de refresco. Un token de refre
 - **WHEN** se llama a la renovación de clínica presentando un token de refresco de plataforma válido
 - **THEN** el sistema rechaza la renovación y no emite un token de clínica
 
+#### Scenario: Logout de clínica con un token de plataforma
+- **WHEN** se llama al cierre de sesión de clínica presentando un token de refresco de plataforma válido
+- **THEN** el token de plataforma sigue vigente y se puede renovar
+
+#### Scenario: Logout de plataforma con un token de clínica
+- **WHEN** se llama al cierre de sesión de plataforma presentando un token de refresco de clínica válido
+- **THEN** el token de clínica sigue vigente y se puede renovar
+
 #### Scenario: Las dos sesiones conviven
 - **WHEN** en el mismo navegador se inicia sesión primero en una clínica y después en la plataforma
 - **THEN** cada sesión se renueva con su propia cookie, sin invalidar la otra
+
+### Requirement: El cambio de contraseña cierra también la sesión de plataforma
+Cuando una identidad que además es administradora de plataforma cambia su contraseña desde una clínica, el sistema SHALL cerrar también sus sesiones de plataforma, igual que cierra sus otras sesiones de clínica. La sesión de clínica desde la que hizo el cambio SHALL seguir abierta.
+
+#### Scenario: Cambio de contraseña con la consola abierta
+- **WHEN** una identidad con una sesión de plataforma abierta cambia su contraseña desde su sesión de clínica
+- **THEN** la sesión de plataforma no puede renovarse y la consola vuelve a `/platform/login` al vencer su acceso
+- **AND** la sesión de clínica desde la que cambió la contraseña sigue abierta

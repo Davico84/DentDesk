@@ -90,7 +90,7 @@ El sistema SHALL permitir registrar un pago solo desde el detalle de una clínic
 - **THEN** no se registra nada y el formulario conserva los datos
 
 #### Scenario: Datos inválidos
-- **WHEN** el monto es cero, los meses están fuera de 1 a 24, la fecha de transferencia es futura o falta el número de operación
+- **WHEN** el monto es cero o tiene más de 2 decimales, los meses están fuera de 1 a 24, la fecha de transferencia es futura en Perú o falta el plan, la fecha o el número de operación
 - **THEN** el formulario marca el campo antes de enviar y no se registra nada
 
 #### Scenario: La API rechaza el pago
@@ -108,6 +108,14 @@ El sistema SHALL generar un identificador de solicitud por cada pago o cortesía
 - **WHEN** después de registrar un pago el administrador registra otro en la misma clínica
 - **THEN** la consola envía un identificador nuevo y quedan dos periodos
 
+#### Scenario: Cambio de datos después de un fallo
+- **WHEN** la conexión falla al registrar un pago y el administrador corrige un dato antes de reintentar
+- **THEN** la consola envía un identificador nuevo con los datos corregidos
+
+#### Scenario: La API dice que el identificador ya se usó con otros datos
+- **WHEN** la API responde que el identificador de la solicitud ya se usó con otros datos
+- **THEN** la pantalla lo explica, conserva el formulario y genera un identificador nuevo para el siguiente intento
+
 ### Requirement: Dar días de cortesía
 El sistema SHALL permitir dar días de cortesía desde el detalle de una clínica, con la cantidad de días y un motivo obligatorio, pidiendo confirmación antes de guardar y mostrando después qué fechas cubren.
 
@@ -118,6 +126,10 @@ El sistema SHALL permitir dar días de cortesía desde el detalle de una clínic
 #### Scenario: Cortesía inválida
 - **WHEN** los días están fuera de 1 a 365 o falta el motivo
 - **THEN** el formulario marca el campo y no se registra nada
+
+#### Scenario: La API rechaza la cortesía
+- **WHEN** la API responde con un error de validación sobre un campo
+- **THEN** el formulario muestra el error en ese campo y conserva los datos
 
 ### Requirement: Anular el último periodo vigente
 El sistema SHALL ofrecer anular solo en el último periodo vigente de la clínica, con un motivo obligatorio y una confirmación que avise que deja de cubrir al instante. Si la API responde que hay un periodo posterior sin anular, SHALL decirlo y refrescar el detalle.
@@ -142,8 +154,12 @@ El sistema SHALL mostrar cada plan con su nombre, si se ofrece y su precio de li
 - **THEN** el plan muestra 120.00 como precio de lista
 
 #### Scenario: Precio inválido
-- **WHEN** el precio es cero o negativo
+- **WHEN** el precio es cero, negativo o tiene más de 2 decimales
 - **THEN** el formulario marca el campo y no cambia nada
+
+#### Scenario: La API rechaza el precio
+- **WHEN** la API rechaza el cambio de precio
+- **THEN** la pantalla muestra el error y el plan conserva su precio anterior
 
 ### Requirement: Alta de clínica desde la consola
 El sistema SHALL permitir dar de alta una clínica con su nombre y el correo de su primer administrador, validados como en la API. Al terminar SHALL mostrar la clínica creada, a qué correo se envió la invitación y hasta cuándo vale, y la clínica SHALL aparecer en la lista.
@@ -154,5 +170,9 @@ El sistema SHALL permitir dar de alta una clínica con su nombre y el correo de 
 - **AND** la clínica aparece en la lista en prueba
 
 #### Scenario: Datos inválidos
-- **WHEN** el nombre tiene menos de 2 caracteres o el correo no es válido
+- **WHEN** el nombre tiene menos de 2 caracteres, el correo no es válido o supera 254 caracteres
 - **THEN** el formulario marca el campo y no da de alta nada
+
+#### Scenario: La API rechaza el alta
+- **WHEN** la API rechaza el alta con un error de validación sobre un campo
+- **THEN** el diálogo muestra el error en ese campo, conserva los datos y no aparece ninguna clínica nueva
