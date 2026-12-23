@@ -1,0 +1,133 @@
+# Design: add-platform-console
+
+## Context
+
+Motivación y alcance en `proposal.md`. Estado actual que condiciona el enfoque:
+
+- **Backend.** Ya existen todos los endpoints de operación: `GET /platform/organizations`,
+  `GET /platform/organizations/{id}/subscription`, `POST .../subscription/payments`, `POST .../subscription/courtesies`,
+  `POST .../periods/{periodId}/annulment`, `GET /platform/plans`, `PUT /platform/plans/{code}/list-price` y
+  `POST /platform/organizations`. Pagos y cortesías ya son idempotentes por `requestId`.
+- **Sesión de plataforma.** `POST /platform/auth/login` devuelve solo un token de acceso de 15 min (`JWT_ACCESS_TTL`), sin
+  refresco ni logout. Al script le alcanzaba; a una pantalla no.
+- **Sesión de clínica.** `refresh_tokens` (sin RLS, identidad global) guarda el hash, el vencimiento y la revocación; la
+  cookie `refresh_token` va con `Path=/api/auth`, `HttpOnly`, `SameSite=Lax` (`RefreshCookieFactory`); dura 7 días y rota.
+- **Frontend.** Un solo `axiosInstance` (mutator de orval) inyecta el token de `useSessionStore` y refresca ante `401`
+  con `/auth/refresh` en single-flight. El cliente orval de plataforma ya está generado (`platform.ts`,
+  `platform-subscriptions.ts`). No hay ninguna pantalla de plataforma.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Que la sesión de clínica y la de plataforma convivan en el mismo navegador sin pisarse ni servirse una a la otra.
+- Reusar la API de operación tal cual: la consola no reimplementa ninguna regla de `subscriptions`.
+
+**Non-Goals:**
+- Una app o un deploy aparte para la consola.
+- Cambiar la sesión de clínica (duración, rotación, cookie).
+
+## Decisions
+
+### D1. Tipo de sesión en `refresh_tokens`, no una tabla nueva
+
+Migración nueva: `refresh_tokens.kind` (`CLINIC` | `PLATFORM`, `NOT NULL DEFAULT 'CLINIC'`, con `CHECK`). Las filas
+existentes quedan `CLINIC`. Cada renovación busca el token **por hash y tipo**: un token de un tipo no se encuentra desde
+el endpoint del otro, así que la separación no depende de que el path de la cookie haga su parte.
+
+*Alternativa:* tabla `platform_refresh_tokens`. Duplica rotación, revocación y limpieza para ganar poco; el riesgo real
+(cruzar tipos) lo cierra igual la columna.
+
+### D2. 8 horas absolutas: la rotación hereda el vencimiento
+
+El login de plataforma crea el token con `expires_at = ahora + PLATFORM_SESSION_TTL` (`PT8H`, configurable). Al rotar, el
+token nuevo **copia el `expires_at` del anterior** en vez de recalcularlo. Así "8 horas desde el login, sin extender" sale
+del dato, sin guardar la hora del login aparte. La cookie lleva `Max-Age` con lo que le falta al vencimiento.
+
+El token de acceso de plataforma sigue durando `JWT_ACCESS_TTL` (15 min): la renovación vuelve a comprobar que la cuenta
+siga activa y siga en `platform_admins`, así que una baja tarda como mucho 15 min en notarse.
+
+*Alternativa:* ventana deslizante. Descartada por el user: una cookie robada serviría indefinidamente mientras se use.
+
+### D3. Cookie propia: `platform_refresh_token`, `Path=<context-path>/platform/auth`
+
+Mismo `HttpOnly`, `Secure` y `SameSite=Lax` que la de la clínica (`RefreshCookieFactory` gana una variante de plataforma).
+Como `/api/platform/auth` no cuelga de `/api/auth` ni al revés, el navegador manda a cada endpoint solo su cookie, y las
+dos sesiones conviven. Endpoints nuevos: `POST /platform/auth/refresh` y `POST /platform/auth/logout`, públicos como el
+login (los autentica la cookie). `POST /platform/auth/login` sigue devolviendo `accessToken` y ahora además pone la cookie.
+
+### D4. Un solo cliente HTTP que elige sesión por la ruta
+
+El mutator de orval sigue siendo uno. El interceptor de petición mira la URL: las que empiezan con `/platform/` llevan el
+token de un **store nuevo** `usePlatformSessionStore` (solo en memoria, como el de la clínica); el resto, el de
+`useSessionStore`. Ante un `401`, el refresco también se elige por ruta y cada sesión tiene su single-flight propio.
+Si falla el refresco de plataforma: se limpia solo la sesión de plataforma y se va a `/platform/login?expired=1`.
+
+*Alternativa:* una segunda instancia de axios. Exige un segundo mutator y partir la generación de orval por tag; más
+configuración para el mismo resultado.
+
+### D5. Rutas y layout
+
+```
+/platform/login            pública (si ya hay sesión de plataforma -> /platform/clinics)
+/platform                  -> /platform/clinics
+/platform/clinics          lista
+/platform/clinics/:id      detalle (pago, cortesía, anular)
+/platform/plans            precios
+```
+
+`PlatformLayout` propio: cabecera con "Dentdesk · Plataforma", enlaces Clínicas / Precios, el correo y cerrar sesión. No
+usa `AppLayout`, ni el branding de la clínica, ni `SubscriptionBanner`. La consola usa los colores por defecto de
+Dentdesk, no los de ninguna clínica. La guarda de rutas de plataforma restaura la sesión con `/platform/auth/refresh` al
+cargar, igual que la de la clínica con la suya. El alta de clínica es un diálogo desde la lista, no una ruta.
+
+### D6. Módulo `modules/platform`
+
+Siguiendo `docs/frontend.md` §1/§4.1: screens de una línea en `screens/platform/`, la lógica en `modules/platform`
+(componentes, hooks de React Query sobre el cliente orval, schemas Zod). Los genéricos que falten (p. ej. una tabla con
+buscador si no existe ya) van a `core`. Las validaciones replican los DTO del backend (paridad, `coding-style.md` §7):
+monto > 0, meses 1–24, días 1–365, transferencia no futura en fecha de Lima, número de operación ≤ 60, motivo
+obligatorio ≤ 500, nombre de clínica 2–120, correo válido, precio > 0.
+
+### D7. Idempotencia en la consola
+
+El formulario genera `requestId` (`crypto.randomUUID()`) al abrirse y lo conserva mientras no haya un registro exitoso.
+Un reintento tras un fallo de red reenvía el mismo; tras un éxito, el formulario se cierra y el próximo se abre con uno
+nuevo. Si el usuario cambia los datos después de un fallo, se genera uno nuevo (la API rechazaría el mismo id con otros
+datos: `409 subscription-request-reused`).
+
+### D8. Pago: sin vista previa, con eco del resultado
+
+Decisión del user: la confirmación repite clínica, `slug`, monto, meses y número de operación, y las fechas se muestran
+con la respuesta (`coversFrom`/`coversUntil`). Ninguna regla de "desde cuándo cubre" vive en el front. El monto se
+precarga con precio de lista × meses cuando el plan tiene precio, y es editable (lo cobrado puede diferir del precio de
+lista). El plan se elige entre los que se ofrecen; si hay uno solo, va preseleccionado.
+
+### D9. Diseño de las pantallas
+
+Regla del proyecto (`docs/frontend.md` §4): `frontend-design` antes de codear las pantallas nuevas, con la dirección
+aprobada por el user, y auditoría `impeccable` a 375 y 1280 px, claro y oscuro, antes del PR. Pensada primero para
+escritorio; en 375 px la lista pasa a filas apiladas.
+
+## Risks / Trade-offs
+
+- [Cookie de plataforma robada sirve hasta 8 h] → `HttpOnly` + `Secure` + vencimiento absoluto; logout la revoca.
+- [Un PLATFORM_ADMIN dado de baja sigue con acceso hasta 15 min] → aceptado: es el TTL del token de acceso; la
+  renovación ya lo corta.
+- [El interceptor elige sesión por prefijo de URL; una ruta mal nombrada usaría el token equivocado] → todos los
+  endpoints de plataforma están bajo `/platform/` (los controladores lo fijan); test del interceptor para ambos prefijos.
+- [Pago en la clínica equivocada] → el pago solo existe dentro del detalle, la confirmación repite nombre y `slug`, y
+  un error se corrige anulando (flujo ya previsto).
+- [Una sesión de clínica abierta en otra pestaña se cierra por error] → cada `clear` toca solo su store; test de
+  convivencia.
+
+## Migration Plan
+
+1. Migración `refresh_tokens.kind` con default `CLINIC`: compatible hacia atrás, las sesiones de clínica abiertas siguen.
+2. Deploy normal (`dev` → `main`). Rollback: revertir el front basta para volver a operar por script; la columna nueva
+   no estorba al backend anterior.
+3. Tras el deploy: entrar a `/platform/login` en producción, registrar algo inocuo (p. ej. revisar la lista y los
+   precios) y recién después dejar de usar los scripts.
+
+## Open Questions
+
+Ninguna que cambie specs o tareas.
