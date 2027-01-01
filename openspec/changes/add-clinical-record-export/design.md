@@ -42,9 +42,14 @@ presupuesto (sesión en memoria, bloqueadores de ventanas, no imprimir a medio c
 
 ### D2. Registrar antes de mostrar: `POST /patients/{patientId}/clinical-record-copies`
 
-Al montar, el documento llama al `POST`; el backend inserta la fila y devuelve `{ id, issuedAt, issuedByName }`. Solo
-con esa respuesta se pintan las secciones, y el pie usa `issuedAt` e `issuedByName`. Si falla (red, 5xx), un estado de
-error con **Reintentar**; el documento no aparece.
+Al montar, el documento llama al `POST`; el backend inserta la fila y devuelve `{ id, issuedAt, issuedByName,
+treatments }` (los tratamientos, por D8). Solo
+con esa respuesta se cargan y pintan las secciones, y el pie usa `issuedAt` e `issuedByName`. Si falla el registro
+(red, 5xx), un estado de error con **Reintentar**; el documento no aparece.
+
+- **Si la emisión se registró pero falla la carga de una sección**, el documento tampoco se muestra (nunca una copia
+  incompleta): la página dice que no se pudo cargar y **Reintentar** vuelve a empezar, con una emisión nueva. La
+  emisión anterior queda registrada: hubo un acceso, aunque no llegó a papel.
 
 - **Cada apertura es una emisión** (spec): volver y abrir de nuevo registra otra. Es lo honesto: cada papel tiene su
   constancia. La mutación se dispara una vez por montaje (guardada con una referencia, por el doble montaje de
@@ -61,23 +66,34 @@ error con **Reintentar**; el documento no aparece.
 clinical_record_copies
   id               BIGSERIAL PK
   organization_id  BIGINT NOT NULL  -> organizations   (RLS)
-  patient_id       BIGINT NOT NULL  -> patients
+  patient_id       BIGINT NOT NULL  -- FK compuesta (organization_id, patient_id) -> patients (organization_id, id)
   issued_by        BIGINT NOT NULL  -> users
+  issued_by_name   VARCHAR(120) NOT NULL   -- nombre al emitir: la constancia no cambia si el usuario se renombra
   issued_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
+- **FK compuesta** `(organization_id, patient_id)`, como `treatments` (V34): una fila no puede unir una clínica con un
+  paciente de otra.
 - RLS forzada con política por `organization_id` (como el resto del negocio) y clasificada en el inventario de
-  `multi-tenancy`. El rol de la app tiene solo `SELECT` e `INSERT`.
-- Trigger de sentencia que rechaza `UPDATE`, `DELETE` y `TRUNCATE` también al dueño, con errcode `55000`, igual que
-  los periodos de suscripción (V37) y los tratamientos.
-- `issued_by` sale de la sesión, nunca de la petición; `organization_id` lo pone el contexto de tenancy.
+  `multi-tenancy`. El rol de la app tiene solo `SELECT` e `INSERT`, más `USAGE, SELECT` sobre la secuencia del `id`
+  (como V37).
+- **Retención (Regl. Ley 29733 art. 46 num. 3):** el registro se conserva **como mínimo 2 años** y después se dispone
+  por un procedimiento documentado; "no borrable" sería más estricto que la norma y la contradice (`ADR-0019` D5).
+  Por eso: trigger de **sentencia** que rechaza `UPDATE` y `TRUNCATE` a todos (errcode `55000`, el patrón de V37, que
+  es el que bloquea `TRUNCATE`; V34 solo bloquea `UPDATE` y `DELETE`), y trigger de **fila** en `DELETE` que rechaza
+  borrar una emisión de menos de 2 años, también al dueño. La app no tiene `DELETE`. El procedimiento de disposición
+  en sí llega con la política del registro de accesos completo.
+- `issued_by` e `issued_by_name` salen de la sesión y de la fila del usuario al emitir, nunca de la petición;
+  `organization_id` lo pone el contexto de tenancy.
 - Sin `ON DELETE CASCADE`: un paciente no se borra (solo se da de baja), y el registro no se pierde con él.
 
 ### D4. Dominio nuevo `service.clinicalrecord`
 
 Servicio y controlador propios. Depende de `patient` (existencia del paciente en la clínica) y de la identidad de la
-sesión. Arista nueva declarada en `ServiceDomainBoundariesTest`. No lee la historia, las notas ni el odontograma: el
-documento los pide por sus endpoints, que ya aplican sus reglas de acceso.
+sesión (el nombre para `issued_by_name` sale del `UserRepository`). Aristas nuevas `clinicalrecord → patient` y
+`clinicalrecord → treatment` (D8) declaradas en `ServiceDomainBoundariesTest`, y **ninguna** hacia `clinicalhistory`,
+`dentalchart` o `consultationnote`: el documento lee la historia, el odontograma y las notas por sus endpoints, que no
+exigen capacidad clínica.
 
 ### D5. Frontend: módulo `clinical-record-export`, secciones por archivo
 
@@ -93,15 +109,34 @@ modules/clinical-record-export/
 ```
 
 - Las queries reusan las claves de las pantallas de cada módulo (vienen de caché si se llega desde ahí). Los
-  formateos existentes (`locationLabel` de `treatments`, etiquetas de diagnóstico, fechas) se reusan; las aristas
-  nuevas se declaran en el mapa `ALLOWED` de `eslint.config.js` y en `docs/frontend.md` §1.1.
+  formateos existentes (`locationLabel` de `treatments`, etiquetas de diagnóstico, fechas) se reusan; en el mapa
+  `ALLOWED` de `eslint.config.js` y en `docs/frontend.md` §1.1 se declaran **solo las aristas que el módulo importe de
+  verdad** (previstas: `patients`, `clinical-history`, `dental-chart`, `treatments`); ninguna "por si acaso".
 - **Odontograma**: `Odontogram` de `dental-chart` con `interactive={false}`, más la lista de hallazgos en texto
   (el dibujo solo no basta en blanco y negro). Se verifica en la prueba manual que se imprime bien.
-- **Solo lo sellado** (spec): filtros en `recordDisplay.ts` (historia `COMPLETED`, odontograma sellado, notas
-  `SELLADA`), con test unitario. Notas de la más antigua a la más reciente por `attendedAt`.
+- **Solo lo sellado** (spec), por tipo: historia `COMPLETED`, odontograma `SEALED`, notas `SELLADA`. Los
+  tratamientos no tienen sellado (nacen firmados): entran `REGISTRADO` y `ANULADO`, este último marcado. Filtros en
+  `recordDisplay.ts` con test unitario. Notas de la más antigua a la más reciente por `attendedAt`. El precio del
+  tratamiento no se imprime (spec: sin montos).
 - **Correcciones**: bajo el campo que corrigen (`CorrectionResponse.field`), con motivo y fecha, sin tocar el texto
   original.
 - **Colores**: negro, blanco y grises neutros fijos, como el presupuesto (su D5): el papel no se tematiza.
+
+### D8. Tratamientos para un ADMIN sin capacidad clínica: vienen con la emisión
+
+`GET /patients/{id}/treatments` exige capacidad clínica vigente (`TreatmentService.requireClinicalReader`), y un ADMIN
+dueño o administrativo no la tiene. Decisión del user: la respuesta del `POST` de D2 **incluye los tratamientos del
+paciente**, realizados y anulados con su motivo, **sin precio**. La excepción a la regla de capacidad clínica queda
+acotada a una copia **registrada**: no existe otra forma de leer tratamientos sin colegiatura, y responde a la
+obligación legal de la clínica (NTS 139 5.3.3 r). El endpoint clínico general no cambia.
+
+- El servicio de `clinicalrecord` pide a `treatment` una lectura de exportación sin la comprobación de capacidad (un
+  método propio, no `list()`), dentro de la misma transacción que la inserción: si la lectura falla, tampoco queda la
+  emisión.
+- Respuesta: `{ id, issuedAt, issuedByName, treatments: [...] }`; cada tratamiento con procedimiento, fecha, ubicación,
+  firmante (nombre y colegiatura al firmar) y, si se anuló, motivo y fecha. Sin `price`.
+- *Alternativas descartadas por el user*: un `GET` exclusivo de la copia (otra puerta de lectura sin colegiatura, no
+  registrada) y exigir capacidad clínica para emitir (un dueño no odontólogo no podría cumplir los 5 días).
 
 ### D6. Pie por página
 

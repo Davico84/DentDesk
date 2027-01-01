@@ -20,9 +20,9 @@ expediente completo de la clínica se armará después, paciente por paciente, s
   (los anulados, marcados con su motivo). Solo lo **sellado o firmado**; lo anulado y lo corregido entran marcados.
 - **Solo el ADMIN de la clínica** emite la copia (Regl. Ley 29733 art. 46 num. 4): la acción "Copia de la historia" en
   la ficha del paciente y la ruta del documento son de ese rol; el backend lo exige.
-- **Registro de cada emisión** (Regl. art. 46 num. 3): tabla de solo inserción con clínica, paciente, quién y cuándo.
-  Abrir la copia la registra primero; la fecha y hora impresas en el pie son las del registro. Sin registro no hay
-  copia.
+- **Registro de cada emisión** (Regl. art. 46 num. 3): tabla de solo inserción con clínica, paciente, quién (con su
+  nombre al emitir) y cuándo, conservada al menos 2 años. Abrir la copia la registra primero; la fecha, la hora y el
+  nombre impresos en el pie son los del registro. Sin registro no hay copia.
 
 ## Capabilities
 
@@ -42,16 +42,19 @@ especifica en `clinical-record-export`.
   es el que los exige (`ADR-0019` D9).
 - **Expediente completo de la clínica** y **cierre de la clínica**: changes posteriores.
 - **PDF generado en el servidor**: la copia la imprime o guarda como PDF el navegador.
-- **Quién pidió la copia y la fecha del pedido** (control del plazo de 5 días), **pantalla para consultar el registro**
-  y **disposición del registro a los 2 años**: fuera; el registro queda en la base.
+- **Quién pidió la copia y la fecha del pedido** (control del plazo de 5 días) y **pantalla para consultar el
+  registro**: fuera.
+- **Procedimiento de disposición del registro**: este change garantiza la conservación mínima de 2 años (no se borra
+  antes, tampoco el dueño) y deja posible la disposición posterior que pide el art. 46 num. 3; el procedimiento en sí
+  llega con la política del registro de accesos completo.
 - **Plan de tratamiento, cuenta y pagos**: no son historia clínica; el plan tiene su propio presupuesto imprimible.
 - **Borradores**: la historia inicial en borrador y las notas abiertas no entran.
 - **Copia emitida por un profesional que no es ADMIN**: decisión del explore (solo el ADMIN).
 
 ## Impact
 
-- **Backend**: migración nueva `clinical_record_copies` (solo inserción, RLS forzada por clínica, triggers que
-  rechazan `UPDATE`, `DELETE` y `TRUNCATE`), clasificada en el inventario de `multi-tenancy`; `POST
+- **Backend**: migración nueva `clinical_record_copies` (solo inserción, FK compuesta al paciente, RLS forzada
+  por clínica, triggers que rechazan `UPDATE` y `TRUNCATE`, y el `DELETE` de emisiones de menos de 2 años), clasificada en el inventario de `multi-tenancy`; `POST
   /patients/{patientId}/clinical-record-copies` solo para `ADMIN`; dominio nuevo declarado en
   `ServiceDomainBoundariesTest`; contrato OpenAPI regenerado.
 - **Frontend**: módulo `clinical-record-export` (documento, secciones, hook del registro), ruta de documento fuera de

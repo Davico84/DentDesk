@@ -45,17 +45,25 @@ El sistema SHALL permitir emitir la copia solo al `ADMIN` de la clínica del pac
 - **WHEN** el administrador de la clínica A pide la copia de un paciente de la clínica B
 - **THEN** el servidor responde que el paciente no existe y no registra nada
 
+#### Scenario: Administrador sin capacidad clínica
+- **WHEN** un administrador sin colegiatura registrada emite la copia de un paciente con tratamientos
+- **THEN** la copia incluye esos tratamientos, aunque fuera de la copia no pueda consultarlos
+
 #### Scenario: Paciente dado de baja
 - **WHEN** el administrador pide la copia de un paciente dado de baja
 - **THEN** la copia se emite igual: la historia se conserva aunque el paciente ya no se atienda
 
 ### Requirement: Registro de cada emisión
-El sistema SHALL registrar cada copia emitida con la clínica, el paciente, quién la emitió y cuándo, antes de mostrarla. La fecha y hora de emisión impresas SHALL ser las del registro. Si el registro falla, el documento SHALL NOT mostrarse.
+El sistema SHALL registrar cada copia emitida con la clínica, el paciente, quién la emitió, su nombre en ese momento y cuándo, antes de mostrarla. La fecha, la hora y el nombre impresos SHALL ser los del registro. Si el registro falla, el documento SHALL NOT mostrarse.
 
 #### Scenario: Emisión registrada
 - **WHEN** el administrador abre la copia de un paciente
 - **THEN** queda registrada una emisión con la clínica, el paciente, el administrador y el momento
 - **AND** el pie del documento muestra ese momento
+
+#### Scenario: El emisor cambia de nombre
+- **WHEN** el administrador que emitió una copia corrige después su nombre
+- **THEN** la emisión registrada conserva el nombre que tenía al emitirla
 
 #### Scenario: Cada apertura es una emisión
 - **WHEN** el administrador abre la copia del mismo paciente dos veces
@@ -65,12 +73,24 @@ El sistema SHALL registrar cada copia emitida con la clínica, el paciente, qui�
 - **WHEN** el registro de la emisión falla por un error del servidor o de conexión
 - **THEN** el documento no se muestra y la página ofrece reintentar
 
+#### Scenario: Falla la carga del contenido
+- **WHEN** la emisión quedó registrada pero no se pudo cargar alguna sección
+- **THEN** el documento no se muestra incompleto: la página dice que no se pudo cargar y ofrece reintentar, y el reintento registra una emisión nueva
+
 ### Requirement: El registro de emisiones no se altera
-El registro de emisiones SHALL ser de solo inserción: nadie SHALL poder modificarlo, borrarlo ni vaciarlo, tampoco el dueño de las tablas, y cada clínica SHALL ver solo sus emisiones. Esto MUST sostenerse también en la base de datos.
+El registro de emisiones SHALL ser de solo inserción para la aplicación: nadie SHALL poder modificarlo ni vaciarlo, y ninguna emisión SHALL borrarse antes de cumplir 2 años, tampoco por el dueño de las tablas. Cada clínica SHALL ver solo sus emisiones. Esto MUST sostenerse también en la base de datos.
 
 #### Scenario: Intento de alterar el registro
-- **WHEN** alguien intenta actualizar, borrar o vaciar (`TRUNCATE`) el registro de emisiones en la base
+- **WHEN** alguien intenta actualizar o vaciar (`TRUNCATE`) el registro de emisiones en la base
 - **THEN** la base lo rechaza
+
+#### Scenario: Borrar una emisión reciente
+- **WHEN** alguien intenta borrar en la base una emisión de menos de 2 años
+- **THEN** la base lo rechaza
+
+#### Scenario: La aplicación no borra
+- **WHEN** la aplicación intenta borrar una emisión, de cualquier antigüedad
+- **THEN** la base lo rechaza por falta de permiso
 
 #### Scenario: Emisiones de otra clínica
 - **WHEN** en el contexto de la clínica A se lee el registro de emisiones sin filtrar por clínica
@@ -88,11 +108,15 @@ La copia SHALL incluir, en este orden: la filiación del paciente, sus anteceden
 - **THEN** la copia no muestra el plan, los montos ni los pagos
 
 #### Scenario: Sección sin registros
-- **WHEN** el paciente todavía no tiene notas de consulta selladas
-- **THEN** la sección de notas dice que no hay notas selladas, en lugar de desaparecer
+- **WHEN** el paciente todavía no tiene notas de consulta selladas, ni tratamientos, ni antecedentes vigentes
+- **THEN** cada una de esas secciones dice que no hay registros, en lugar de desaparecer
+
+#### Scenario: Odontograma sin sellar
+- **WHEN** el odontograma del paciente existe pero no está sellado, o todavía no existe
+- **THEN** la sección del odontograma dice que no hay un odontograma sellado y no muestra hallazgos
 
 ### Requirement: Solo lo sellado, con lo anulado y lo corregido a la vista
-La copia SHALL incluir solo registros sellados o firmados: la historia inicial en borrador, el odontograma sin sellar y las notas abiertas SHALL NOT aparecer. Los tratamientos anulados SHALL aparecer marcados con su motivo, y las correcciones de una nota SHALL aparecer junto al texto que corrigen, sin reemplazarlo.
+La historia inicial, el odontograma y las notas SHALL aparecer solo sellados: en borrador, sin sellar o abiertos SHALL NOT aparecer. Los tratamientos, que nacen firmados, SHALL aparecer todos: los anulados, marcados con su motivo. Las correcciones de una nota SHALL aparecer junto al texto que corrigen, sin reemplazarlo.
 
 #### Scenario: Historia en borrador
 - **WHEN** la historia clínica inicial del paciente sigue en borrador
