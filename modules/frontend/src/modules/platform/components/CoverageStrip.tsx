@@ -7,8 +7,9 @@ import { COVERAGE_LABEL, coverageSegments, type CoverageKind } from "../utils/pl
 const TONE: Record<CoverageKind, string> = {
   trial: "bg-secondary text-secondary-foreground",
   payment: "bg-primary/15 text-primary",
+  // Rayas tenues: se distinguen del pago sin cruzar la etiqueta, que va sobre su propio fondo (auditoría 3.11).
   courtesy:
-    "bg-[repeating-linear-gradient(135deg,var(--color-primary)_0_1px,transparent_1px_7px)] bg-primary/5 text-primary",
+    "bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--color-primary)_35%,transparent)_0_1px,transparent_1px_7px)] bg-primary/5 text-primary",
   gap: "bg-muted text-muted-foreground",
   grace: "bg-warning/15 text-foreground",
   readOnly: "bg-destructive/10 text-destructive",
@@ -37,7 +38,7 @@ export function CoverageStrip({ detail }: { detail: PlatformSubscriptionDetailRe
             style={{ flexGrow: segment.days }}
             className={cn("flex min-w-1 basis-0 items-center overflow-hidden px-2 text-xs font-medium", TONE[segment.kind])}
           >
-            <span className="truncate">
+            <span className={cn("truncate", segment.kind === "courtesy" && "rounded-sm bg-card px-1")}>
               {COVERAGE_LABEL[segment.kind]}
               <span className="sr-only">
                 {" "}

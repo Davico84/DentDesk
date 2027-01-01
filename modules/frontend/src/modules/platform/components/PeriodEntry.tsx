@@ -31,8 +31,8 @@ export function PeriodEntry({
         {periodKindLabel(period)}
         {annulled ? <StatusBadge tone="muted" label="Anulado" /> : null}
       </span>
-      <div className={cn("col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:row-start-auto", annulled && "opacity-60")}>
-        <p className={cn("font-medium tabular-nums", annulled && "line-through")}>
+      <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:row-start-auto">
+        <p className={cn("font-medium tabular-nums", annulled && "text-muted-foreground line-through")}>
           {calendarDateLabel(period.coversFrom)} – {calendarDateLabel(period.coversUntil)}
           {period.amount != null ? <span className="font-normal"> · {formatPen(period.amount)}</span> : null}
         </p>

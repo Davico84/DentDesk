@@ -31,8 +31,8 @@
 - [x] 3.7 Anular solo el último vigente, motivo obligatorio, aviso de que deja de cubrir, manejo de `409 subscription-period-not-last`. Verifica: Vitest/MSW de los tres scenarios de "Anular el último periodo vigente"
 - [x] 3.8 Precios: lista de planes y cambio de precio con confirmación. Verifica: Vitest/MSW de los tres scenarios de "Precios de los planes"
 - [x] 3.9 Alta de clínica (diálogo desde la lista) con invitación y vencimiento al terminar. Verifica: Vitest/MSW de los tres scenarios de "Alta de clínica desde la consola"
-- [ ] 3.10 e2e Playwright: login de plataforma → lista → detalle → registrar pago → ver fechas, y convivencia con una sesión de clínica abierta. Verifica: e2e en verde
-- [ ] 3.11 Auditoría `impeccable` a 375 y 1280 px, claro y oscuro, de todas las pantallas de la consola; aplicar solo los hallazgos que apruebe el user. Verifica: informe de la auditoría y re-captura tras los arreglos
+- [x] 3.10 e2e Playwright: login de plataforma → lista → detalle → registrar pago → ver fechas, y convivencia con una sesión de clínica abierta. Verifica: e2e en verde
+- [x] 3.11 Auditoría `impeccable` a 375 y 1280 px, claro y oscuro, de todas las pantallas de la consola; aplicar solo los hallazgos que apruebe el user. Verifica: informe de la auditoría y re-captura tras los arreglos
 
 ## 4. Docs y verificación
 

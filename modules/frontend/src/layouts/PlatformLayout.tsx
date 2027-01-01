@@ -13,7 +13,7 @@ const NAV = [
 ] as const;
 
 const barAction =
-  "inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors " +
+  "inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm sm:px-3 font-medium transition-colors " +
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
   "focus-visible:ring-offset-console";
 
@@ -47,9 +47,9 @@ export function PlatformLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <span className="hidden text-sm text-console-foreground/70 md:inline">{email}</span>
-          <ThemeToggle />
+          <ThemeToggle className="size-11 border-console-foreground/20 bg-console-foreground/10 text-console-foreground hover:bg-console-foreground/20 hover:text-console-foreground" />
           <button
             type="button"
             onClick={() => logout.mutate()}
