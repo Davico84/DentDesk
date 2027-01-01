@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
@@ -20,7 +20,8 @@ export function PlatformRootLayout() {
   const elapsed = useElapsedWhile(waiting);
   const online = useOnlineStatus();
 
-  useEffect(() => {
+  // Antes de pintar: al llegar desde la app de la clínica sin recargar, su marca no alcanza a verse (Codex, ronda 1).
+  useLayoutEffect(() => {
     ThemeManager.reset();
   }, []);
 

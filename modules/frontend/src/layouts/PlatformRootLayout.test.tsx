@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { http, HttpResponse } from "msw";
@@ -8,6 +8,7 @@ import { usePlatformSessionStore } from "@/store/usePlatformSessionStore";
 import { useSessionStore } from "@/store/useSessionStore";
 import { RequirePlatformAuth } from "@/modules/platform/components/RequirePlatformAuth";
 import { RequirePlatformGuest } from "@/modules/platform/components/RequirePlatformGuest";
+import { ThemeManager } from "@/modules/core/theme/ThemeManager";
 import { PlatformRootLayout } from "./PlatformRootLayout";
 
 const PLATFORM_SESSION = {
@@ -117,5 +118,33 @@ describe("Acceso a la consola (add-platform-console)", () => {
 
     expect(await screen.findByText("Login de la consola")).toBeInTheDocument();
     expect(router.state.location.search).toBe("?expired=1");
+  });
+
+  it("al llegar desde la app de la clínica sin recargar, retira su marca", async () => {
+    server.use(http.post("*/platform/auth/refresh", () => new HttpResponse(null, { status: 401 })));
+    ThemeManager.apply({ light: { primary: "hsl(10 80% 40%)" }, dark: { primary: "hsl(10 80% 60%)" } } as never);
+    const router = createMemoryRouter(
+      [
+        { path: "/", element: <p>App de la clínica</p> },
+        {
+          path: "/platform",
+          element: <PlatformRootLayout />,
+          children: [{ path: "login", element: <p>Login de la consola</p> }],
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    expect(document.getElementById("odr-org-theme")).not.toBeNull();
+
+    await act(() => router.navigate("/platform/login"));
+
+    expect(document.getElementById("odr-org-theme")).toBeNull();
+    expect(await screen.findByText("Login de la consola")).toBeInTheDocument();
   });
 });
