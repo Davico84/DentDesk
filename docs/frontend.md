@@ -91,6 +91,7 @@ Las dependencias entre `src/modules/*` están **declaradas en un mapa único**, 
 | `dental-chart` | `staff` |
 | `home` | `patients` |
 | `patient-billing` | `patients`, `treatments` |
+| `platform` | `auth`, `subscriptions` |
 | `treatment-plans` | `patients`, `staff`, `treatments` |
 | `treatments` | `patients`, `staff` |
 | `core`, `branding`, `patients`, `staff`, `subscriptions` | ningún módulo de negocio |

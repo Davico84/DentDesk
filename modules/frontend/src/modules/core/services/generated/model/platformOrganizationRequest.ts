@@ -12,6 +12,9 @@ export interface PlatformOrganizationRequest {
    * @maxLength 120
    */
   organizationName: string;
-  /** @minLength 1 */
+  /**
+   * @minLength 0
+   * @maxLength 254
+   */
   adminEmail: string;
 }

@@ -27,6 +27,22 @@ import { customInstance } from '../../config/httpClient';
     },
       );
     }
+  export const platformRefresh = (
+    
+ ) => {
+      return customInstance<PlatformAuthResponse>(
+      {url: `/platform/auth/refresh`, method: 'POST'
+    },
+      );
+    }
+  export const platformLogout = (
+    
+ ) => {
+      return customInstance<void>(
+      {url: `/platform/auth/logout`, method: 'POST'
+    },
+      );
+    }
   export const platformLogin = (
     loginRequest: LoginRequest,
  ) => {
@@ -38,4 +54,6 @@ import { customInstance } from '../../config/httpClient';
       );
     }
   export type ProvisionOrganizationResult = NonNullable<Awaited<ReturnType<typeof provisionOrganization>>>
+export type PlatformRefreshResult = NonNullable<Awaited<ReturnType<typeof platformRefresh>>>
+export type PlatformLogoutResult = NonNullable<Awaited<ReturnType<typeof platformLogout>>>
 export type PlatformLoginResult = NonNullable<Awaited<ReturnType<typeof platformLogin>>>

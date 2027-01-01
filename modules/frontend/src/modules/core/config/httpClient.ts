@@ -3,11 +3,13 @@ import axios, {
   type AxiosRequestConfig,
   type InternalAxiosRequestConfig,
 } from "axios";
-import type { AuthResponse } from "@/modules/core/services/generated/model";
+import type { AuthResponse, PlatformAuthResponse } from "@/modules/core/services/generated/model";
+import { usePlatformSessionStore } from "@/store/usePlatformSessionStore";
 import { useSessionStore } from "@/store/useSessionStore";
 import { useSlowRequestStore } from "@/store/useSlowRequestStore";
 import { WARMING_AFTER_S } from "@/modules/core/utils/serverWarmup";
 import { resolveApiBaseUrl } from "./apiBaseUrl";
+import { apiPathname, isSessionPath, sessionScope, type SessionScope } from "./sessionRouting";
 
 const BASE_URL = resolveApiBaseUrl(import.meta.env);
 
@@ -17,9 +19,19 @@ export const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-/** Inyecta el access token (en memoria) en cada petición. */
+function scopeOf(config: InternalAxiosRequestConfig | undefined): SessionScope {
+  return sessionScope(apiPathname(config?.url, config?.baseURL ?? BASE_URL));
+}
+
+/**
+ * Inyecta el access token (en memoria) de la sesión a la que pertenece la petición: `/platform/...` lleva el de la
+ * plataforma y el resto el de la clínica (add-platform-console design.md D4). Nunca se manda el de una a la otra.
+ */
 axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = useSessionStore.getState().accessToken;
+  const token =
+    scopeOf(config) === "platform"
+      ? usePlatformSessionStore.getState().accessToken
+      : useSessionStore.getState().accessToken;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -69,10 +81,7 @@ axiosInstance.interceptors.response.use(
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 let refreshPromise: Promise<string> | null = null;
-
-function isAuthPath(url?: string): boolean {
-  return !!url && (url.includes("/auth/login") || url.includes("/auth/register") || url.includes("/auth/refresh"));
-}
+let platformRefreshPromise: Promise<string> | null = null;
 
 async function doRefresh(): Promise<string> {
   const { data } = await axiosInstance.post<AuthResponse>("/auth/refresh");
@@ -93,20 +102,38 @@ export function refreshSession(): Promise<string> {
   return refreshPromise;
 }
 
+async function doPlatformRefresh(): Promise<string> {
+  const { data } = await axiosInstance.post<PlatformAuthResponse>("/platform/auth/refresh");
+  usePlatformSessionStore.getState().setSession(data);
+  return data.accessToken;
+}
+
+/** Como {@link refreshSession}, para la sesión de plataforma: su propio single-flight y su propia cookie. */
+export function refreshPlatformSession(): Promise<string> {
+  platformRefreshPromise ??= doPlatformRefresh().finally(() => {
+    platformRefreshPromise = null;
+  });
+  return platformRefreshPromise;
+}
+
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as RetriableConfig | undefined;
     const status = error.response?.status;
+    const pathname = apiPathname(original?.url, original?.baseURL ?? BASE_URL);
 
-    if (status === 401 && original && !original._retry && !isAuthPath(original.url)) {
+    if (status === 401 && original && !original._retry && !isSessionPath(pathname)) {
       original._retry = true;
+      const platform = sessionScope(pathname) === "platform";
       try {
-        const newToken = await refreshSession();
+        const newToken = await (platform ? refreshPlatformSession() : refreshSession());
         original.headers.Authorization = `Bearer ${newToken}`;
         return axiosInstance(original);
       } catch (refreshError) {
-        useSessionStore.getState().clear(); // el RouteGuard redirige a login
+        // Solo se limpia la sesión de la petición; la otra sigue. Las guardas redirigen a su login.
+        if (platform) usePlatformSessionStore.getState().expire();
+        else useSessionStore.getState().clear();
         return Promise.reject(refreshError);
       }
     }
