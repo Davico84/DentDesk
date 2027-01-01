@@ -38,8 +38,8 @@
 
 - [x] 4.1 `docs/deployment.md` §11: operar desde la consola (URL, sesión de 8 h), los scripts como respaldo, y `PLATFORM_SESSION_TTL` en las variables. Verifica: la sección describe el flujo de cobro desde la consola
 - [x] 4.2 `docs/domain.md` si cambia el modelo (tipo de sesión en `refresh_tokens`). Verifica: el ER o el glosario lo menciona
-- [ ] 4.3 Gates: `mvn verify` en UTC, `pnpm validate`, e2e y `openspec validate add-platform-console --strict`. Verifica: todo en verde antes del PR
-- [ ] 4.4 Prueba manual en local en la rama del change: login, lista, pago, cortesía, anular, precio, alta, cerrar sesión, y que la sesión de clínica sigue abierta en otra pestaña. Verifica: el user confirma la prueba
+- [x] 4.3 Gates: `mvn verify` en UTC, `pnpm validate`, e2e y `openspec validate add-platform-console --strict`. Verifica: todo en verde antes del PR
+- [x] 4.4 Prueba manual en local en la rama del change: login, lista, pago, cortesía, anular, precio, alta, cerrar sesión, y que la sesión de clínica sigue abierta en otra pestaña. Verifica: el user confirma la prueba
 
 ## Workflow follow-up
 
