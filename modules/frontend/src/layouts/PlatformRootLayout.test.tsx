@@ -61,7 +61,8 @@ describe("Acceso a la consola (add-platform-console)", () => {
 
     const { router } = renderConsoleAt("/platform/clinics");
 
-    expect(await screen.findByText("Login de la consola")).toBeInTheDocument();
+    // Primer render del archivo: con la suite entera en paralelo tarda más de 1 s en montar.
+    expect(await screen.findByText("Login de la consola", undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/platform/login");
     expect(router.state.location.search).toBe(""); // nadie estaba trabajando: no se avisa de sesión vencida
   });
