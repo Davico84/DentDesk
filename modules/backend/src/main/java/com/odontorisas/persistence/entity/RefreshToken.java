@@ -1,7 +1,10 @@
 package com.odontorisas.persistence.entity;
 
+import com.odontorisas.common.SessionKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -48,6 +51,12 @@ public class RefreshToken {
 
     @Column(nullable = false)
     private boolean revoked;
+
+    /** Sesión de clínica o de plataforma (add-platform-console design.md D1). */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    @Builder.Default
+    private SessionKind kind = SessionKind.CLINIC;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

@@ -27,6 +27,8 @@ import { SubscriptionScreen } from "@/screens/settings/SubscriptionScreen";
 import { RequireAuth } from "@/modules/core/auth/RequireAuth";
 import { RequireGuest } from "@/modules/core/auth/RequireGuest";
 import { RouteError } from "@/modules/core/components/RouteError";
+import { PlatformRootLayout } from "@/layouts/PlatformRootLayout";
+import { platformRoutes } from "./platformRoutes";
 import { sectionById, type SectionId } from "@/modules/core/config/sections";
 import { PATHS, PROFILE_CREDENTIAL } from "./paths";
 
@@ -97,4 +99,5 @@ export const appRoutes: RouteObject[] = [
 
 export const router = createBrowserRouter([
   { element: <RootLayout />, errorElement: <RouteError />, children: appRoutes },
+  { element: <PlatformRootLayout />, errorElement: <RouteError />, children: platformRoutes },
 ]);

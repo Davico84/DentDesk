@@ -76,6 +76,8 @@ app:
       issuer: ${JWT_ISSUER:odontorisas}
       access-ttl: ${JWT_ACCESS_TTL:PT15M}      # ISO-8601 Duration (15 min)
       refresh-ttl: ${JWT_REFRESH_TTL:P7D}      # ISO-8601 Duration (7 días)
+    # Sesión de plataforma: 8 h desde el login, no se extiende al renovar (add-platform-console design.md D2).
+    platform-session-ttl: ${PLATFORM_SESSION_TTL:PT8H}
     cookie:
       refresh-name: ${REFRESH_COOKIE_NAME:refresh_token}
       secure: ${COOKIE_SECURE:true}            # true en despliegue; false para http local si hace falta

@@ -228,6 +228,10 @@ Regla equivalente para agentes en `CLAUDE.md → Flujo de trabajo → Gobernanza
   2. **Cuotas pactadas**: inicial más mensualidades, con lo vencido y lo pendiente. ⚠️ Toca `ADR-0023`: hoy la deuda nace solo de lo realizado, y aquí nacería de un calendario.
   3. **Ficha de diagnóstico**: clase de Angle, mordida y análisis de modelos. Conviene después de `images`.
   > Por resolver en el explore: los nombres de las capacidades, y el plan vivo único por paciente de `treatment-plans`, que hoy obliga a llevar la ortodoncia en el mismo plan que el resto. De HSOFACOP se evalúa reutilizar las **fórmulas** (Moyers, Nance, Bolton, Tanaka-Johnston, Wolford), no su historia clínica (§8).
+- **Planes configurables con módulos extra** — anotado el 2027-01-04. Hoy todo lo clínico está en cualquier plan y el catálogo es cerrado: nace el plan Básico sin extras, los planes y sus módulos cambian solo por migración y desde la consola se fija solo el precio (`subscriptions`, `platform-console`). Dos pasos:
+  1. **El primer módulo extra** (p. ej. imágenes clínicas) crea por migración el plan que lo incluye, junto con la función y su control de acceso; el precio se fija en la consola.
+  2. **Con dos o más módulos reales**: armar planes desde la consola (crear un plan y elegir qué módulos habilita de los que existen en el código, ofrecerlo o no). Los módulos siguen definidos en el código.
+  > Por resolver en su explore: si cambiarle los módulos a un plan que ya pagaron clínicas les llega enseguida o recién en su próximo periodo.
 - `chatbot` (Spring AI ya está en el stack "para el bot") — no priorizada aún.
 - `notifications` (correo/realtime STOMP) — se evaluará cuando `appointments` lo requiera.
 

@@ -441,6 +441,7 @@ Toda la API se sirve bajo `server.servlet.context-path: /api` (`add-cloud-deploy
 - Los `@RequestMapping`, `PublicPaths` y los matchers de Spring Security siguen **relativos** a la base (`/auth/**`, no `/api/auth/**`); los paths del contrato OpenAPI también, así que el cliente de orval no cambia.
 - **MockMvc no aplica el context-path**: los tests con MockMvc usan las rutas relativas. El prefijo real lo prueba `ApiBasePathIT`, con servidor real.
 - La cookie de refresh lleva `Path=<base>/auth` (`/api/auth`): `RefreshCookieFactory` lo arma desde `server.servlet.context-path`. Si cambia la base, la cookie la sigue sola.
+- La sesión de plataforma tiene **su propia cookie**, `platform_refresh_token` con `Path=<base>/platform/auth`, y `refresh_tokens.kind` (`CLINIC` | `PLATFORM`) separa los tokens: toda búsqueda o borrado por token filtra por hash **y** tipo, así que un token de un tipo no renueva ni cierra una sesión del otro. Dura `PLATFORM_SESSION_TTL` (8 h) desde el login: la rotación **copia** el vencimiento en vez de recalcularlo (add-platform-console D1–D3). `deleteAllOfUser` (cambio o recuperación de contraseña) borra los dos tipos.
 
 ### 11.1 Actuator — superficie expuesta
 

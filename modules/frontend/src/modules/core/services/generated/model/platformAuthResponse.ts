@@ -7,5 +7,9 @@
  */
 
 export interface PlatformAuthResponse {
-  accessToken?: string;
+  accessToken: string;
+  /** Correo de la cuenta de plataforma. */
+  email: string;
+  /** Fin de la sesión: 8 horas desde el login, no se extiende al renovar. */
+  sessionExpiresAt: string;
 }
