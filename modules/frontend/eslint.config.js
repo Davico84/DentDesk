@@ -26,6 +26,8 @@ export const ALLOWED = {
   home: ["patients"],
   "patient-billing": ["patients", "treatments"],
   patients: [],
+  // La consola reusa el login (schema) y cómo se nombra el estado de una suscripción (add-platform-console).
+  platform: ["auth", "subscriptions"],
   staff: [],
   subscriptions: [],
   "treatment-plans": ["patients", "staff", "treatments"],

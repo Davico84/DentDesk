@@ -149,6 +149,7 @@ La única puerta de entrada al sistema: una invitación **nominativa** (correo o
 ### `multi-tenancy` → **PlatformAdmin** *(autorización global; construida)*
 El **operador de Dentdesk**, no de una clínica: aprovisiona organizaciones y emite la invitación de su primer `ADMIN`. Es una fila que marca a un `User` como administrador global — **no** es una `Membership` ni un rol de clínica, y su sesión no tiene organización activa: no ve datos clínicos por ser global.
 - `userId` (PK/FK a `User`). Nace por **bootstrap operativo** al arrancar (variables de entorno), nunca por un endpoint público. Operación en `docs/deployment.md` §11.
+- **Opera desde la consola de plataforma** (`platform-console`): su sesión es **otra** que la de una clínica, aunque sea la misma persona en el mismo navegador. Dura 8 horas desde que entra y no se alarga; abrir o cerrar una no toca la otra. Cambiar la contraseña desde una clínica sí la cierra, como a todas sus demás sesiones.
 - **Regla:** un usuario solo ve sus propias membresías (nunca las de otro). *Cómo* se garantiza, en `docs/backend.md §8.1`.
 
 > **La sesión no se modela aquí.** Que el usuario *inicia sesión*, que la sesión *sabe en qué clínica está* y que *se puede cerrar de verdad* son hechos del negocio; el **cómo** (tokens, rotación, revocación, claims) es implementación de `authentication` — vive en `docs/backend.md §11` y en `openspec/specs/authentication/`.

@@ -29,6 +29,9 @@
   --success-foreground: hsl(0 0% 100%); /* #ffffff */
   --warning: hsl(38 92% 46%); /* #e18b0a */
   --warning-foreground: hsl(40 92% 10%); /* #311d02 */
+  /* Cabecera de la consola de plataforma: tinta oscura en los dos temas, marca que no es una clínica (add-platform-console). */
+  --console: hsl(289 26% 12%); /* #241727 */
+  --console-foreground: hsl(290 14% 94%); /* #f2eff3 */
   /* Paleta categórica de la agenda (add-appointments D9): un color por odontólogo, por índice. No deriva de
      la marca: distingue personas, no identifica a la clínica. Pensada para texto oscuro encima. */
   --chart-1: hsl(173 58% 82%);
@@ -78,6 +81,8 @@
   --success-foreground: hsl(289 45% 10%); /* #230e28 */
   --warning: hsl(38 88% 60%); /* #f3a63e */
   --warning-foreground: hsl(40 92% 10%); /* #311d02 */
+  --console: hsl(289 30% 5%); /* #0e0810: más honda que el fondo oscuro, para que siga separándose */
+  --console-foreground: hsl(290 14% 94%); /* #f2eff3 */
   --chart-1: hsl(173 45% 30%);
   --chart-2: hsl(38 60% 32%);
   --chart-3: hsl(262 40% 38%);
@@ -127,6 +132,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-console: var(--console);
+  --color-console-foreground: var(--console-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

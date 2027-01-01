@@ -4,6 +4,7 @@ import com.odontorisas.common.MembershipStatus;
 import com.odontorisas.common.OrganizationStatus;
 import com.odontorisas.common.OrganizationType;
 import com.odontorisas.common.Role;
+import com.odontorisas.common.SessionKind;
 import com.odontorisas.common.UserStatus;
 import com.odontorisas.infra.security.TokenService;
 import com.odontorisas.infra.tenancy.TenantSession;
@@ -328,9 +329,10 @@ class AuthServiceTest {
             .id(10L).user(user).tokenHash("refresh-hash")
             .expiresAt(Instant.now().plus(1, ChronoUnit.DAYS)).revoked(false).build();
         when(tokenService.hashRefreshToken("raw-refresh")).thenReturn("refresh-hash");
-        when(refreshTokens.findByTokenHash("refresh-hash")).thenReturn(Optional.of(stored));
+        when(refreshTokens.findByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(Optional.of(stored));
+        when(clock.instant()).thenReturn(Instant.now());
         when(memberships.findByUserId(1L)).thenReturn(List.of(membership(user, org, MembershipStatus.ACTIVE)));
-        when(refreshTokens.deleteByTokenHash("refresh-hash")).thenReturn(1);
+        when(refreshTokens.deleteByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(1);
         when(tokenService.issueAccessToken(anyLong(), anyString(), anyLong(), any(Role.class)))
             .thenReturn("access-token");
         when(tokenService.generateRefreshTokenValue()).thenReturn("raw-refresh-2");
@@ -339,7 +341,7 @@ class AuthServiceTest {
         AuthResult result = authService.refresh("raw-refresh");
 
         assertThat(result.accessToken()).isEqualTo("access-token");
-        verify(refreshTokens).deleteByTokenHash("refresh-hash"); // rotación: consume el usado
+        verify(refreshTokens).deleteByTokenHashAndKind("refresh-hash", SessionKind.CLINIC); // rotación: consume el usado
         verify(refreshTokens).save(any(RefreshToken.class));     // emite uno nuevo
     }
 
@@ -351,12 +353,13 @@ class AuthServiceTest {
             .id(10L).user(user).tokenHash("refresh-hash")
             .expiresAt(Instant.now().plus(1, ChronoUnit.DAYS)).revoked(false).build();
         when(tokenService.hashRefreshToken("raw-refresh")).thenReturn("refresh-hash");
-        when(refreshTokens.findByTokenHash("refresh-hash")).thenReturn(Optional.of(stored));
+        when(refreshTokens.findByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(Optional.of(stored));
+        when(clock.instant()).thenReturn(Instant.now());
         when(memberships.findByUserId(1L)).thenReturn(List.of(membership(user, org, MembershipStatus.SUSPENDED)));
 
         assertThatThrownBy(() -> authService.refresh("raw-refresh"))
             .isInstanceOf(InvalidRefreshTokenException.class);
-        verify(refreshTokens, never()).deleteByTokenHash(anyString());
+        verify(refreshTokens, never()).deleteByTokenHashAndKind(anyString(), any());
         verify(refreshTokens, never()).save(any());
     }
 
@@ -368,9 +371,10 @@ class AuthServiceTest {
             .id(10L).user(user).tokenHash("refresh-hash")
             .expiresAt(Instant.now().plus(1, ChronoUnit.DAYS)).revoked(false).build();
         when(tokenService.hashRefreshToken("raw-refresh")).thenReturn("refresh-hash");
-        when(refreshTokens.findByTokenHash("refresh-hash")).thenReturn(Optional.of(stored));
+        when(refreshTokens.findByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(Optional.of(stored));
+        when(clock.instant()).thenReturn(Instant.now());
         when(memberships.findByUserId(1L)).thenReturn(List.of(membership(user, org, MembershipStatus.ACTIVE)));
-        when(refreshTokens.deleteByTokenHash("refresh-hash")).thenReturn(0); // otra petición ya lo consumió
+        when(refreshTokens.deleteByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(0); // otra petición ya lo consumió
 
         assertThatThrownBy(() -> authService.refresh("raw-refresh"))
             .isInstanceOf(InvalidRefreshTokenException.class);
@@ -380,7 +384,7 @@ class AuthServiceTest {
     @Test
     void refresh_unknown_token_is_rejected() {
         when(tokenService.hashRefreshToken("desconocido")).thenReturn("hash-x");
-        when(refreshTokens.findByTokenHash("hash-x")).thenReturn(Optional.empty());
+        when(refreshTokens.findByTokenHashAndKind("hash-x", SessionKind.CLINIC)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.refresh("desconocido"))
             .isInstanceOf(InvalidRefreshTokenException.class);
@@ -392,7 +396,23 @@ class AuthServiceTest {
             .id(11L).user(activeUser()).tokenHash("refresh-hash")
             .expiresAt(Instant.now().minus(1, ChronoUnit.DAYS)).revoked(false).build();
         when(tokenService.hashRefreshToken("raw-refresh")).thenReturn("refresh-hash");
-        when(refreshTokens.findByTokenHash("refresh-hash")).thenReturn(Optional.of(expired));
+        when(refreshTokens.findByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(Optional.of(expired));
+        when(clock.instant()).thenReturn(Instant.now());
+
+        assertThatThrownBy(() -> authService.refresh("raw-refresh"))
+            .isInstanceOf(InvalidRefreshTokenException.class);
+        verify(refreshTokens, never()).save(any());
+    }
+
+    /** Borde exacto: un token que vence en este mismo instante ya está vencido (add-platform-console design.md D1). */
+    @Test
+    void refresh_token_expiring_at_this_instant_is_rejected() {
+        RefreshToken expiring = RefreshToken.builder()
+            .id(13L).user(activeUser()).tokenHash("refresh-hash")
+            .expiresAt(NOW).revoked(false).build();
+        when(tokenService.hashRefreshToken("raw-refresh")).thenReturn("refresh-hash");
+        when(refreshTokens.findByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(Optional.of(expiring));
+        when(clock.instant()).thenReturn(NOW);
 
         assertThatThrownBy(() -> authService.refresh("raw-refresh"))
             .isInstanceOf(InvalidRefreshTokenException.class);
@@ -411,7 +431,7 @@ class AuthServiceTest {
     void logout_revokes_stored_refresh_token() {
         RefreshToken stored = RefreshToken.builder().id(12L).user(activeUser()).tokenHash("refresh-hash").build();
         when(tokenService.hashRefreshToken("raw-refresh")).thenReturn("refresh-hash");
-        when(refreshTokens.findByTokenHash("refresh-hash")).thenReturn(Optional.of(stored));
+        when(refreshTokens.findByTokenHashAndKind("refresh-hash", SessionKind.CLINIC)).thenReturn(Optional.of(stored));
 
         authService.logout("raw-refresh");
 

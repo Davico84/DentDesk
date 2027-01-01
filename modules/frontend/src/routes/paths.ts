@@ -35,6 +35,12 @@ export const PATHS = {
   PROFILE: "/profile",
   /** Ruta anterior de la credencial: redirige a su sección en Mi perfil, para no romper enlaces guardados. */
   LEGACY_PROFESSIONAL_CREDENTIAL: "/profile/credential",
+  /** Consola de plataforma (add-platform-console D5): fuera del shell de la clínica, con su propia sesión. */
+  PLATFORM: "/platform",
+  PLATFORM_LOGIN: "/platform/login",
+  PLATFORM_CLINICS: "/platform/clinics",
+  PLATFORM_CLINIC_DETAIL: "/platform/clinics/:id",
+  PLATFORM_PLANS: "/platform/plans",
 } as const;
 
 /** Ancla de la sección de la credencial dentro de Mi perfil. */
@@ -64,3 +70,10 @@ export const treatmentPlanPath = (id: number) => `/patients/${id}/treatment-plan
 
 export const treatmentPlanBudgetPath = (patientId: number, planId: number) =>
   `/patients/${patientId}/treatment-plan/${planId}/budget`;
+
+/** Construye la ruta del detalle de una clínica en la consola de plataforma. */
+export const platformClinicPath = (id: number) => `/platform/clinics/${id}`;
+
+/** ¿La URL es de la consola de plataforma? (antes de montar React, p. ej. para no pintar la marca de una clínica). */
+export const isPlatformPathname = (pathname: string) =>
+  pathname === PATHS.PLATFORM || pathname.startsWith(`${PATHS.PLATFORM}/`);
