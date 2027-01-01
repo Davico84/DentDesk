@@ -322,6 +322,7 @@ Consecuencia (decidida en `add-cloud-deployment`): **toda la API pasa a `/api`**
 | `MAIL_FROM` | remitente verificado en Brevo | |
 | `FRONTEND_URL` | `https://dentdeskapp.vercel.app` | base del enlace del correo de invitación |
 | `PLATFORM_ADMIN_*` | solo durante el bootstrap | ver §11.1; **se retiran** después |
+| `PLATFORM_SESSION_TTL` | *(sin definir: `PT8H`)* | duración de la sesión de la consola de plataforma desde el login; **no se extiende** al renovar (add-platform-console D2) |
 | `PASSWORD_RECOVERY_CLIENT_IP_HEADER` | *(sin definir)* | **No definirla en producción.** Sin ella, la IP del límite de recuperación sale de la cabecera `Forwarded` que escribe Vercel. Con una cabecera definida que no llegue (como `X-Real-IP`), todos los usuarios comparten un solo cupo de pedidos. Ver §12.2 |
 
 Los secretos se cargan en el panel de Render, **nunca** en el repo.
@@ -402,8 +403,27 @@ Datos de la verificación en producción: las dos clínicas de prueba (`Verifica
 ## 11. Operación de plataforma: administrador global, alta de clínicas y suscripciones
 
 Desde `add-platform-admin` el registro público no existe: cada clínica nace de un **`PLATFORM_ADMIN`**, que la
-aprovisiona y emite la invitación de su primer `ADMIN`. **No hay pantalla**: el `PLATFORM_ADMIN` opera solo
-por la API. El login del frontend lo rechaza a propósito, porque no tiene membresía en ninguna clínica.
+aprovisiona y emite la invitación de su primer `ADMIN`. Desde `add-platform-console` se opera desde la **consola de
+plataforma** (§11.0); los scripts de §11.2 y §11.3 quedan **de respaldo** hasta que se retiren en un change aparte. El
+login de la clínica rechaza al `PLATFORM_ADMIN` a propósito: no tiene membresía en ninguna clínica.
+
+### 11.0 Consola de plataforma (`add-platform-console`)
+
+- **Dónde:** `https://dentdeskapp.vercel.app/platform/login` (en local, `http://localhost:5173/platform/login`). Nada
+  la enlaza: hay que guardarla en marcadores.
+- **Con qué cuenta:** la del `PLATFORM_ADMIN` (§11.1), escrita exacta. Un correo con `+algo` es otra cuenta: el
+  `401` del login no dice si falló el correo, la clave o el bloqueo.
+- **Cuánto dura:** 8 horas desde que se entra (`PLATFORM_SESSION_TTL`), aunque se siga trabajando; después pide la
+  clave de nuevo y avisa que la sesión venció. Cerrar sesión la corta antes. Vive en su propia cookie
+  (`platform_refresh_token`, `Path=/api/platform/auth`): no cierra ni abre la sesión de una clínica en el mismo
+  navegador. Cambiar la contraseña desde una clínica **sí** la cierra, como a todas las demás sesiones.
+- **Qué se hace ahí:** la lista de clínicas por vencimiento (con buscador), el detalle con la cinta de cobertura y los
+  periodos, registrar un pago, dar cortesía, anular el último periodo vigente, fijar el precio de lista de cada plan y
+  dar de alta una clínica. Las reglas son las mismas que en §11.2 y §11.3: la consola usa la misma API.
+- **Un cobro desde la consola:** comprobar en el banco que la transferencia **llegó** → Clínicas → abrir la clínica
+  (el pago solo se registra desde su detalle) → Registrar pago → Revisar pago: la confirmación repite nombre y
+  `slug` en grande, revisarlos → Registrar pago → la pantalla muestra qué fechas cubrió. Si se corta la conexión,
+  **Reintentar** reenvía el mismo registro y no lo duplica. Un error se corrige anulando, no editando.
 
 ### 11.1 Crear el `PLATFORM_ADMIN` (una vez por entorno)
 
@@ -440,7 +460,7 @@ En **local** es lo mismo con `secrets.properties` (ver `secrets.properties.examp
 
 ### 11.2 Dar de alta una clínica
 
-Con Windows PowerShell, desde `modules/backend`:
+Desde la consola: Clínicas → **Nueva clínica**. Por script (respaldo), con Windows PowerShell, desde `modules/backend`:
 
 ```powershell
 # Producción: la API se llama a través del proxy de Vercel
@@ -474,7 +494,7 @@ crear la clínica**, porque envía un correo real. No guarda el token.
 
 Toda clínica nace con 30 días de prueba. Después necesita un periodo pagado o de cortesía; sin él tiene 7 días de gracia
 y queda en **solo lectura** ([`ADR-0024`](adr/0024-impago-solo-lectura.md)). Nadie ejecuta nada para que eso pase: el
-estado se calcula con la fecha de Perú en cada petición. **No hay pantalla de plataforma**: se opera con
+estado se calcula con la fecha de Perú en cada petición. Se opera desde la **consola** (§11.0); de respaldo queda
 `scripts/clinic-subscription.ps1`, desde `modules/backend`. Pide la clave por teclado, muestra la situación de la clínica
 y confirma antes de escribir.
 
