@@ -39,4 +39,28 @@ class RefreshCookieFactoryTest {
         assertThat(created.isHttpOnly()).isTrue();
         assertThat(created.getSameSite()).isEqualTo("Lax");
     }
+
+    /** add-platform-console design.md D3: nombre y path propios, que no cuelgan de los de la clínica. */
+    @Test
+    void platform_cookie_has_its_own_name_and_path() {
+        SecurityProperties props = new SecurityProperties(
+            new SecurityProperties.Jwt("x".repeat(40), "odontorisas", Duration.ofMinutes(15), Duration.ofDays(7)),
+            new SecurityProperties.Cookie("refresh_token", true),
+            new SecurityProperties.Cors(java.util.List.of("http://localhost:5173")));
+        RefreshCookieFactory factory = new RefreshCookieFactory(props, "/api/");
+
+        ResponseCookie created = factory.createPlatform("token", Instant.now().plusSeconds(3600));
+        ResponseCookie cleared = factory.clearPlatform();
+
+        assertThat(created.getName()).isEqualTo("platform_refresh_token");
+        assertThat(created.getPath()).isEqualTo("/api/platform/auth");
+        assertThat(cleared.getName()).isEqualTo("platform_refresh_token");
+        assertThat(cleared.getPath()).isEqualTo("/api/platform/auth");
+        assertThat(cleared.getMaxAge()).isEqualTo(Duration.ZERO);
+        assertThat(created.getMaxAge().getSeconds()).isBetween(3590L, 3600L);
+        assertThat(created.isHttpOnly()).isTrue();
+        assertThat(created.isSecure()).isTrue();
+        assertThat(created.getSameSite()).isEqualTo("Lax");
+        assertThat(factory.clear().getName()).isEqualTo("refresh_token");
+    }
 }

@@ -1,5 +1,6 @@
 package com.odontorisas.persistence.repository;
 
+import com.odontorisas.common.SessionKind;
 import com.odontorisas.persistence.entity.RefreshToken;
 import com.odontorisas.persistence.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,7 +12,8 @@ import java.util.Optional;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long> {
 
-    Optional<RefreshToken> findByTokenHash(String tokenHash);
+    /** Un token solo se encuentra desde su propio tipo de sesión (add-platform-console design.md D1). */
+    Optional<RefreshToken> findByTokenHashAndKind(String tokenHash, SessionKind kind);
 
     void deleteByUser(User user);
 
@@ -22,11 +24,12 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
      * {@code 0} sin provocar un {@code StaleStateException}.
      */
     @Modifying
-    @Query("delete from RefreshToken rt where rt.tokenHash = :tokenHash")
-    int deleteByTokenHash(@Param("tokenHash") String tokenHash);
+    @Query("delete from RefreshToken rt where rt.tokenHash = :tokenHash and rt.kind = :kind")
+    int deleteByTokenHashAndKind(@Param("tokenHash") String tokenHash, @Param("kind") SessionKind kind);
 
     /**
-     * Cierra todas las sesiones del usuario, en todas las clínicas ({@code refresh_tokens.user_id} es global):
+     * Cierra todas las sesiones del usuario, en todas las clínicas y también la de plataforma
+     * ({@code refresh_tokens.user_id} es global; add-platform-console design.md D1):
      * bulk delete, sin cargar las filas ({@code update-authentication-my-profile} design.md D2).
      */
     @Modifying

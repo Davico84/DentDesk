@@ -5,6 +5,7 @@ import com.odontorisas.common.MembershipStatus;
 import com.odontorisas.common.OrganizationContext;
 import com.odontorisas.common.OrganizationStatus;
 import com.odontorisas.common.Role;
+import com.odontorisas.common.SessionKind;
 import com.odontorisas.common.UserStatus;
 import com.odontorisas.infra.security.TokenService;
 import com.odontorisas.infra.tenancy.TenantSession;
@@ -148,9 +149,10 @@ public class AuthService {
             throw new InvalidRefreshTokenException();
         }
         String tokenHash = tokenService.hashRefreshToken(rawRefreshToken);
-        RefreshToken stored = refreshTokens.findByTokenHash(tokenHash)
+        RefreshToken stored = refreshTokens.findByTokenHashAndKind(tokenHash, SessionKind.CLINIC)
             .orElseThrow(InvalidRefreshTokenException::new);
-        if (stored.isRevoked() || stored.getExpiresAt().isBefore(Instant.now())) {
+        // Vencido también en el instante exacto del vencimiento (add-platform-console design.md D1).
+        if (stored.isRevoked() || !stored.getExpiresAt().isAfter(clock.instant())) {
             throw new InvalidRefreshTokenException();
         }
         User user = stored.getUser();
@@ -162,7 +164,7 @@ public class AuthService {
         users.lockForShare(user.getId());
         // Rotación atómica: consume el token con un bulk delete. Si otra petición concurrente
         // ya lo consumió (0 filas), esta pierde la carrera → 401 (no 500).
-        if (refreshTokens.deleteByTokenHash(tokenHash) == 0) {
+        if (refreshTokens.deleteByTokenHashAndKind(tokenHash, SessionKind.CLINIC) == 0) {
             throw new InvalidRefreshTokenException();
         }
         probe.afterRefreshTokenConsumed();
@@ -219,7 +221,7 @@ public class AuthService {
         probe.afterChangePasswordLocked();
         Membership membership = activeMembershipIn(user, organizationId);
         users.changePassword(userId, newHash, now);
-        refreshTokens.deleteAllOfUser(userId);
+        refreshTokens.deleteAllOfUser(userId); // también la de plataforma (add-platform-console design.md D1)
         // Aviso después del commit (update-authentication-password-recovery design.md D6): un rechazo no avisa.
         passwordChangeNotifier.notifyAfterCommit(user.getEmail(), now);
         // `user` quedó con el hash viejo (bulk update): issueTokens solo lee id, correo y nombre, que no cambian.
@@ -230,7 +232,8 @@ public class AuthService {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             return; // idempotente
         }
-        refreshTokens.findByTokenHash(tokenService.hashRefreshToken(rawRefreshToken))
+        // Solo una sesión de clínica: un token de plataforma presentado aquí no se toca (design.md D1).
+        refreshTokens.findByTokenHashAndKind(tokenService.hashRefreshToken(rawRefreshToken), SessionKind.CLINIC)
             .ifPresent(refreshTokens::delete);
     }
 
@@ -278,6 +281,7 @@ public class AuthService {
             .tokenHash(tokenService.hashRefreshToken(rawRefresh))
             .expiresAt(refreshExpiry)
             .revoked(false)
+            .kind(SessionKind.CLINIC)
             .build());
         return new AuthResult(accessToken, rawRefresh, refreshExpiry, UserView.of(user, membership));
     }
