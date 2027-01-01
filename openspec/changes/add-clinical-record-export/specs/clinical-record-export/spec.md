@@ -73,9 +73,14 @@ El sistema SHALL registrar cada copia emitida con la clínica, el paciente, qui�
 - **WHEN** el registro de la emisión falla por un error del servidor o de conexión
 - **THEN** el documento no se muestra y la página ofrece reintentar
 
-#### Scenario: Falla la carga del contenido
-- **WHEN** la emisión quedó registrada pero no se pudo cargar alguna sección
-- **THEN** el documento no se muestra incompleto: la página dice que no se pudo cargar y ofrece reintentar, y el reintento registra una emisión nueva
+#### Scenario: Falla la lectura de tratamientos al registrar
+- **WHEN** al registrar la emisión falla la lectura de los tratamientos del paciente
+- **THEN** no queda ninguna emisión registrada, el documento no se muestra y la página ofrece reintentar
+
+#### Scenario: Falla la carga de una sección después de registrar
+- **WHEN** la emisión quedó registrada pero no se pudo cargar otra sección (historia, odontograma, notas o antecedentes)
+- **THEN** el documento no se muestra incompleto: la página dice que no se pudo cargar y ofrece reintentar
+- **AND** la emisión ya registrada se conserva y el reintento registra una nueva
 
 ### Requirement: El registro de emisiones no se altera
 El registro de emisiones SHALL ser de solo inserción para la aplicación: nadie SHALL poder modificarlo ni vaciarlo, y ninguna emisión SHALL borrarse antes de cumplir 2 años, tampoco por el dueño de las tablas. Cada clínica SHALL ver solo sus emisiones. Esto MUST sostenerse también en la base de datos.
@@ -87,6 +92,10 @@ El registro de emisiones SHALL ser de solo inserción para la aplicación: nadie
 #### Scenario: Borrar una emisión reciente
 - **WHEN** alguien intenta borrar en la base una emisión de menos de 2 años
 - **THEN** la base lo rechaza
+
+#### Scenario: Emisión que ya cumplió 2 años
+- **WHEN** el dueño de las tablas borra una emisión que cumplió 2 años, justo en el límite o después
+- **THEN** la base lo permite
 
 #### Scenario: La aplicación no borra
 - **WHEN** la aplicación intenta borrar una emisión, de cualquier antigüedad
@@ -118,9 +127,9 @@ La copia SHALL incluir, en este orden: la filiación del paciente, sus anteceden
 ### Requirement: Solo lo sellado, con lo anulado y lo corregido a la vista
 La historia inicial, el odontograma y las notas SHALL aparecer solo sellados: en borrador, sin sellar o abiertos SHALL NOT aparecer. Los tratamientos, que nacen firmados, SHALL aparecer todos: los anulados, marcados con su motivo. Las correcciones de una nota SHALL aparecer junto al texto que corrigen, sin reemplazarlo.
 
-#### Scenario: Historia en borrador
-- **WHEN** la historia clínica inicial del paciente sigue en borrador
-- **THEN** la sección de la historia inicial dice que todavía no está sellada y no muestra su contenido
+#### Scenario: Historia en borrador o inexistente
+- **WHEN** la historia clínica inicial del paciente sigue en borrador, o todavía no se abrió
+- **THEN** la sección de la historia inicial dice que no hay una historia inicial sellada y no muestra contenido
 
 #### Scenario: Nota abierta
 - **WHEN** el paciente tiene una nota sellada y otra abierta

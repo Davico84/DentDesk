@@ -81,8 +81,13 @@ clinical_record_copies
   por un procedimiento documentado; "no borrable" sería más estricto que la norma y la contradice (`ADR-0019` D5).
   Por eso: trigger de **sentencia** que rechaza `UPDATE` y `TRUNCATE` a todos (errcode `55000`, el patrón de V37, que
   es el que bloquea `TRUNCATE`; V34 solo bloquea `UPDATE` y `DELETE`), y trigger de **fila** en `DELETE` que rechaza
-  borrar una emisión de menos de 2 años, también al dueño. La app no tiene `DELETE`. El procedimiento de disposición
-  en sí llega con la política del registro de accesos completo.
+  borrar una emisión de menos de 2 años, también al dueño. La app no tiene `DELETE`. Límite: una emisión **que cumplió** 2 años
+  (`issued_at <= now() - interval '2 years'`) ya es borrable.
+- **Este change solo habilita el borrado posterior a los 2 años**; no lo ejecuta ni define quién lo autoriza. El
+  procedimiento de disposición llega con la política del registro de accesos completo, y su contrato mínimo queda
+  fijado desde ya: lo ejecuta el operador de Dentdesk por un procedimiento documentado, nunca la app, y cada
+  disposición deja constancia (qué rango se dispuso, quién, cuándo y con qué autorización). Fuente: D.S. 016-2024-JUS
+  art. 46 num. 3, texto oficial en `docs/compliance/normas/`.
 - `issued_by` e `issued_by_name` salen de la sesión y de la fila del usuario al emitir, nunca de la petición;
   `organization_id` lo pone el contexto de tenancy.
 - Sin `ON DELETE CASCADE`: un paciente no se borra (solo se da de baja), y el registro no se pierde con él.
@@ -131,8 +136,10 @@ acotada a una copia **registrada**: no existe otra forma de leer tratamientos si
 obligación legal de la clínica (NTS 139 5.3.3 r). El endpoint clínico general no cambia.
 
 - El servicio de `clinicalrecord` pide a `treatment` una lectura de exportación sin la comprobación de capacidad (un
-  método propio, no `list()`), dentro de la misma transacción que la inserción: si la lectura falla, tampoco queda la
-  emisión.
+  método propio, no `list()`). **Una sola transacción y una sola conexión** para la inserción y la lectura: el método
+  de `treatment` se une a la transacción del llamador (`@Transactional` por defecto, **nunca** `REQUIRES_NEW` ni
+  asíncrono), y el contexto de tenancy (`app.organization_id`, `SET LOCAL`) queda fijado antes de las dos. Si la lectura
+  falla, la transacción se revierte y no queda emisión (test de rollback).
 - Respuesta: `{ id, issuedAt, issuedByName, treatments: [...] }`; cada tratamiento con procedimiento, fecha, ubicación,
   firmante (nombre y colegiatura al firmar) y, si se anuló, motivo y fecha. Sin `price`.
 - *Alternativas descartadas por el user*: un `GET` exclusivo de la copia (otra puerta de lectura sin colegiatura, no

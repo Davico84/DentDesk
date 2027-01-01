@@ -45,8 +45,9 @@ especifica en `clinical-record-export`.
 - **Quién pidió la copia y la fecha del pedido** (control del plazo de 5 días) y **pantalla para consultar el
   registro**: fuera.
 - **Procedimiento de disposición del registro**: este change garantiza la conservación mínima de 2 años (no se borra
-  antes, tampoco el dueño) y deja posible la disposición posterior que pide el art. 46 num. 3; el procedimiento en sí
-  llega con la política del registro de accesos completo.
+  antes, tampoco el dueño) y **solo habilita** el borrado posterior que pide el D.S. 016-2024-JUS art. 46 num. 3. Quién
+  lo autoriza, cómo se ejecuta y cómo queda registrada cada disposición llegan con la política del registro de accesos
+  completo (contrato mínimo en design.md D3).
 - **Plan de tratamiento, cuenta y pagos**: no son historia clínica; el plan tiene su propio presupuesto imprimible.
 - **Borradores**: la historia inicial en borrador y las notas abiertas no entran.
 - **Copia emitida por un profesional que no es ADMIN**: decisión del explore (solo el ADMIN).
